@@ -40,7 +40,31 @@ Gunakan `---` pada satu baris tersendiri.
 
 Menu impor akan menampilkan pratinjau kartu sebelum meminta konfirmasi. Jika
 diimpor ke dek yang sudah ada, kartu baru akan ditambahkan dan kartu dengan teks
-sisi depan yang sama persis akan dilewati.
+sisi depan yang sama persis akan dilewati. Pratinjau dibatasi hingga lima kartu
+baru dan jumlah duplikat yang dilewati ditampilkan sebelum konfirmasi.
+
+## Navigasi dan masukan
+
+Daftar kartu ditampilkan 20 kartu per halaman. Ketik nomor pada kolom `No.` untuk
+membuka detail atau memilih kartu untuk diperiksa/dihapus; nomor berlaku pada
+halaman yang sedang terlihat. Gunakan `S` untuk mencari (kata kunci kosong
+menghapus pencarian), `D` untuk menyalakan atau mematikan filter kartu jatuh
+tempo, dan `Q` atau `0` untuk kembali. Jumlah hasil dan filter aktif ditampilkan
+di atas daftar.
+
+Gunakan `0` pada menu dan pemilih dek untuk kembali ke menu sebelumnya. Pada
+prompt teks, ketik `:kembali` (atau `\:kembali` untuk memasukkan teks literal);
+pada konfirmasi, pilih `B`. Di sesi belajar,
+masukkan `0` sebelum melihat jawaban atau pada prompt penilaian untuk mengakhiri
+sesi. Penilaian yang sudah diberikan tetap tersimpan.
+
+Untuk memasukkan sisi kartu dalam beberapa baris, ketik `:selesai` pada baris
+tersendiri untuk menyelesaikan, atau `:kembali` untuk membuang isian kartu dan
+kembali ke menu Kelola Kartu. Jika teks kartu memang berisi baris `:selesai`
+atau `:kembali`, awali baris itu dengan `\`.
+
+Saat membuat kartu dengan AI, jumlah kartu dibatasi 5–30 dan kegagalan memberi
+pilihan untuk mencoba lagi dengan topik serta nama dek yang sama.
 
 ## Jadwal belajar
 

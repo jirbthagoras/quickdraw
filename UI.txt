@@ -1,46 +1,7 @@
-Starting a finite study pass with 2 due card(s). Each card appears once in this pass.
-╭───────────────────────────────────────────────────────────────────────────────────── Card 1/2 — Front ─────────────────────────────────────────────────────────────────────────────────────╮
-│ What is the time complexity of binary search?                                                                                                                                              │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-Press Enter to reveal the answer...
-╭─────────────────────────────────────────────────────────────────────────────────────────── Back ───────────────────────────────────────────────────────────────────────────────────────────╮
-│ O(log n) on a sorted array.                                                                                                                                                                │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-Rate recall: [1] Again  [2] Hard  [3] Good  [4] Easy [1/2/3/4]: 4
-╭───────────────────────────────────────────────────────────────────────────────────── Card 2/2 — Front ─────────────────────────────────────────────────────────────────────────────────────╮
-│ Write a Python function to reverse a list in-place.                                                                                                                                        │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-Press Enter to reveal the answer...
-╭─────────────────────────────────────────────────────────────────────────────────────────── Back ───────────────────────────────────────────────────────────────────────────────────────────╮
-│                                                                                                                                                                                            │
-│  def reverse_in_place(items: list) -> None:                                                                                                                                                │
-│      items.reverse()                                                                                                                                                                       │
-│                                                                                                                                                                                            │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-Rate recall: [1] Again  [2] Hard  [3] Good  [4] Easy [1/2/3/4]: 3
-Study session complete. Progress was saved after each review.
-
-QUICKDRAW — MAIN MENU
-[1] Start Study Session
-[2] Deck Management
-[3] Card Management
-[4] Import Deck from Markdown
-[5] Generate Deck with AI
-[0] Exit
-Choose an option [0/1/2/3/4/5]: 5
-Topic: I want to generate a deck where it tests my Golang Knowledge
-Deck name: Golang Basics  
-Number of cards (10): 8
-Could not generate deck: Gemini API request failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update 
-your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).', 'status': 
-'NOT_FOUND'}}
-
-QUICKDRAW — MAIN MENU
-[1] Start Study Session
-[2] Deck Management
-[3] Card Management
-[4] Import Deck from Markdown
-[5] Generate Deck with AI
-[0] Exit
-Choose an option [0/1/2/3/4/5]: 0
-See you next time!
+SC[3m                                                        Semua kartu — sample_deck                                                         ESC[0m
+┏━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ESC[1m ESC[0mESC[1mNo.ESC[0mESC[1m ESC[0m┃ESC[1m ESC[0mESC[1mID      ESC[0mESC[1m ESC[0m┃ESC[1m ESC[0mESC[1mDepan                                 ESC[0mESC[1m ESC[0m┃ESC[1m ESC[0mESC[1mBelakang                              ESC[0mESC[1m ESC[0m┃ESC[1m ESC[0mESC[1mStatus           ESC[0mESC[1m ESC[0m┃ESC[1m ESC[0mESC[1mInterval (hari)ESC[0mESC[1m ESC[0m┃
+┡━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ESC[1;36m ESC[0mESC[1;36m  1ESC[0mESC[1;36m ESC[0m│ c8b87451 │ Write a Python function to reverse a … │ ```python def reverse_in_place(items:… │ Sedang dipelajari │ 1               │
+└─────┴──────────┴────────────────────────────────────────┴────────────────────────────────────────┴───────────────────┴─────────────────┘
+(END)

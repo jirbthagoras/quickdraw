@@ -224,7 +224,10 @@ class AIGenerationPreviewTests(unittest.TestCase):
         repository = MemoryRepository()
         generated = Deck(
             name="Physics",
-            cards=[Card(front=f"Question {index}", back=f"Answer {index}") for index in range(5)],
+            cards=[
+                Card(front=f"Question {index}", back=f"Answer {index}")
+                for index in range(5)
+            ],
         )
 
         class FakeAIService:
@@ -251,10 +254,12 @@ class AIGenerationPreviewTests(unittest.TestCase):
             return False
 
         with (
-            patch("src.ui.menus.Prompt.ask", side_effect=["Motion", "Physics"]),
-            patch("src.ui.menus.IntPrompt.ask", return_value=5),
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["Motion", "Physics", "5"],
+            ),
             patch("src.ui.menus.display.preview_cards", side_effect=preview),
-            patch("src.ui.menus.Confirm.ask", side_effect=confirm),
+            patch.object(menus, "_ask_confirmation", side_effect=confirm),
         ):
             menus.ai_menu()
 
@@ -295,16 +300,128 @@ class AIGenerationPreviewTests(unittest.TestCase):
             return True
 
         with (
-            patch("src.ui.menus.Prompt.ask", side_effect=["Motion", "Physics"]),
-            patch("src.ui.menus.IntPrompt.ask", return_value=5),
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["Motion", "Physics", "5"],
+            ),
             patch("src.ui.menus.display.console.status"),
             patch("src.ui.menus.display.preview_cards", side_effect=preview),
-            patch("src.ui.menus.Confirm.ask", side_effect=confirm),
+            patch.object(menus, "_ask_confirmation", side_effect=confirm),
         ):
             menus.ai_menu()
 
         self.assertEqual(events, ["preview", "confirm"])
         self.assertEqual(repository.get_all_decks(), [generated])
+
+    def test_generation_retry_reuses_inputs_and_preserves_preview_gate(self) -> None:
+        repository = MemoryRepository()
+        generated = Deck(
+            name="Golang",
+            cards=[
+                Card(front=f"Pertanyaan {i}", back=f"Jawaban {i}")
+                for i in range(5)
+            ],
+        )
+
+        class FakeAIService:
+            def __init__(self) -> None:
+                self.calls: list[tuple[str, str, int, str]] = []
+
+            @staticmethod
+            def configured_api_key() -> str:
+                return "test-key"
+
+            def generate_deck(self, topic, deck_name, card_count, api_key) -> Deck:
+                self.calls.append((topic, deck_name, card_count, api_key))
+                if len(self.calls) == 1:
+                    raise AIServiceError("sementara tidak tersedia")
+                return generated
+
+        ai_service = FakeAIService()
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=ai_service,
+        )
+
+        with (
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["Golang", "Golang", "4", "5", "c"],
+            ),
+            patch("src.ui.menus.display.console.status"),
+            patch("src.ui.menus.display.preview_cards"),
+            patch.object(menus, "_ask_confirmation", return_value=False),
+        ):
+            menus.ai_menu()
+
+        self.assertEqual(
+            ai_service.calls,
+            [
+                ("Golang", "Golang", 5, "test-key"),
+                ("Golang", "Golang", 5, "test-key"),
+            ],
+        )
+        self.assertEqual(repository.get_all_decks(), [])
+
+    def test_entering_back_at_ai_topic_returns_without_generation(self) -> None:
+        repository = MemoryRepository()
+
+        class FakeAIService:
+            @staticmethod
+            def configured_api_key() -> str:
+                return "test-key"
+
+            def generate_deck(self, *args) -> Deck:
+                raise AssertionError("generation should not start after backing out")
+
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=FakeAIService(),
+        )
+
+        with patch("src.ui.menus.Prompt.ask", return_value=":kembali"):
+            menus.ai_menu()
+
+        self.assertEqual(repository.get_all_decks(), [])
+
+    def test_back_at_ai_save_confirmation_discards_generated_deck(self) -> None:
+        repository = MemoryRepository()
+        generated = Deck(
+            name="Golang",
+            cards=[
+                Card(front=f"Pertanyaan {i}", back=f"Jawaban {i}")
+                for i in range(5)
+            ],
+        )
+
+        class FakeAIService:
+            @staticmethod
+            def configured_api_key() -> str:
+                return "test-key"
+
+            @staticmethod
+            def generate_deck(topic, deck_name, card_count, api_key) -> Deck:
+                return generated
+
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=FakeAIService(),
+        )
+
+        with (
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["Golang", "Golang", "5", "b"],
+            ),
+            patch("src.ui.menus.display.console.status"),
+            patch("src.ui.menus.display.preview_cards"),
+        ):
+            menus.ai_menu()
+
+        self.assertEqual(repository.get_all_decks(), [])
 
 
 class StudyMenuTests(unittest.TestCase):
@@ -314,7 +431,7 @@ class StudyMenuTests(unittest.TestCase):
 
         with (
             patch.object(display, "console", test_console),
-            patch.object(test_console, "input"),
+            patch.object(test_console, "input", return_value=""),
         ):
             display.show_study_card(
                 Card(front="Capital of Norway?", back="Oslo"), 1, 2
@@ -345,6 +462,358 @@ class StudyMenuTests(unittest.TestCase):
 
         show_card.assert_called_once()
         self.assertEqual(deck.cards[0].stats.lapses, 1)
+
+    def test_session_can_stop_after_a_rating_and_keep_saved_progress(self) -> None:
+        repository = MemoryRepository()
+        deck = Deck(
+            name="Geography",
+            cards=[
+                Card(front="Capital?", back="Oslo"),
+                Card(front="Largest ocean?", back="Pacific"),
+            ],
+        )
+        repository.save_deck(deck)
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=object(),
+        )
+
+        with (
+            patch.object(menus, "_choose_deck", return_value=deck),
+            patch("src.ui.menus.display.show_study_card"),
+            patch("src.ui.menus.Prompt.ask", side_effect=["3", "0"]),
+        ):
+            menus.study_menu()
+
+        self.assertEqual(deck.cards[0].stats.repetitions, 1)
+        self.assertEqual(deck.cards[1].stats.repetitions, 0)
+
+    def test_back_before_revealing_stops_study_without_reviewing_card(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=80, force_terminal=False)
+        with (
+            patch.object(display, "console", test_console),
+            patch.object(test_console, "input", return_value="0"),
+        ):
+            should_continue = display.show_study_card(
+                Card(front="Pertanyaan", back="Jawaban"), 1, 1
+            )
+
+        self.assertFalse(should_continue)
+        self.assertNotIn("Jawaban", output.getvalue())
+
+
+class CardBrowsingUXTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repository = MemoryRepository()
+        self.menus = QuickdrawMenus(
+            repository=self.repository,
+            study_service=StudyService(self.repository),
+            ai_service=object(),
+        )
+        self.deck = Deck(
+            name="Dek contoh",
+            cards=[
+                Card(front=f"Pertanyaan {index}", back=f"Jawaban {index}")
+                for index in range(1, 4)
+            ],
+        )
+
+    def test_card_actions_select_by_visible_number_not_card_id(self) -> None:
+        with (
+            patch.object(self.menus, "_choose_deck", return_value=self.deck),
+            patch("src.ui.menus.Prompt.ask", return_value="2"),
+        ):
+            selected = self.menus._choose_card()
+
+        self.assertIsNotNone(selected)
+        assert selected is not None
+        self.assertEqual(selected, (self.deck, self.deck.cards[1]))
+
+    def test_deck_picker_can_return_to_previous_menu(self) -> None:
+        self.repository.save_deck(self.deck)
+
+        with patch("src.ui.menus.Prompt.ask", return_value="0") as prompt:
+            selected = self.menus._choose_deck()
+
+        self.assertIsNone(selected)
+        self.assertIn("0", prompt.call_args.kwargs["choices"])
+
+    def test_card_list_zero_returns_to_previous_menu(self) -> None:
+        with patch("src.ui.menus.Prompt.ask", return_value="0"):
+            selected = self.menus._browse_cards(self.deck, selecting=True)
+
+        self.assertIsNone(selected)
+
+    def test_deck_name_back_token_does_not_create_a_deck(self) -> None:
+        with patch(
+            "src.ui.menus.Prompt.ask",
+            side_effect=["2", ":kembali", "0"],
+        ):
+            self.menus.deck_menu()
+
+        self.assertEqual(self.repository.get_all_decks(), [])
+
+    def test_escaped_back_token_remains_valid_text_input(self) -> None:
+        with patch("src.ui.menus.Prompt.ask", return_value=r"\:kembali"):
+            text = self.menus._ask_text("Nama dek")
+
+        self.assertEqual(text, ":kembali")
+
+    def test_back_during_card_entry_discards_partial_card(self) -> None:
+        self.repository.save_deck(self.deck)
+
+        with (
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["1", "1", "0"],
+            ),
+            patch(
+                "src.ui.menus.display.console.input",
+                side_effect=["Pertanyaan", ":selesai", "Jawaban", ":kembali"],
+            ),
+        ):
+            self.menus.card_menu()
+
+        self.assertEqual(len(self.deck.cards), 3)
+
+    def test_back_during_markdown_file_selection_cancels_import(self) -> None:
+        with (
+            patch("src.ui.menus.discover_markdown_files", return_value=[]),
+            patch("src.ui.menus.Prompt.ask", return_value=":kembali") as prompt,
+        ):
+            self.menus.import_menu()
+
+        prompt.assert_called_once()
+        self.assertEqual(self.repository.get_all_decks(), [])
+
+    def test_delete_uses_the_selected_row_and_keeps_confirmation(self) -> None:
+        self.repository.save_deck(self.deck)
+        expected_remaining = [self.deck.cards[0], self.deck.cards[2]]
+
+        with (
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["4", "1", "2", "y", "0"],
+            ) as prompt,
+        ):
+            self.menus.card_menu()
+
+        self.assertTrue(
+            any(
+                call.kwargs.get("choices") == ["y", "n", "b"]
+                for call in prompt.call_args_list
+            )
+        )
+        self.assertEqual(self.deck.cards, expected_remaining)
+
+    def test_back_at_delete_confirmation_returns_without_deleting(self) -> None:
+        self.repository.save_deck(self.deck)
+        expected_cards = self.deck.cards.copy()
+
+        with patch(
+            "src.ui.menus.Prompt.ask",
+            side_effect=["4", "1", "2", "b", "0"],
+        ):
+            self.menus.card_menu()
+
+        self.assertEqual(self.deck.cards, expected_cards)
+
+    def test_all_cards_command_does_not_open_an_external_pager(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=80, force_terminal=False)
+
+        with (
+            patch.object(display, "console", test_console),
+            patch.object(test_console, "pager") as pager,
+            patch("src.ui.menus.Prompt.ask", side_effect=["a", "q"]),
+        ):
+            self.menus._browse_cards(self.deck)
+
+        pager.assert_not_called()
+        self.assertIn("Perintah tidak dikenali", output.getvalue())
+
+    def test_empty_search_shows_filter_status_and_no_empty_table(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=100, force_terminal=False)
+
+        with (
+            patch.object(display, "console", test_console),
+            patch("src.ui.menus.display.show_card_table") as show_table,
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["s", "tidak-ada", "q"],
+            ),
+        ):
+            self.menus._browse_cards(self.deck)
+
+        self.assertEqual(show_table.call_count, 1)
+        self.assertIn("Hasil: 0 kartu", output.getvalue())
+        self.assertIn("Filter aktif", output.getvalue())
+        self.assertIn("Tidak ada kartu yang cocok", output.getvalue())
+
+    def test_blank_search_clears_the_current_search(self) -> None:
+        with (
+            patch("src.ui.menus.display.show_card_table") as show_table,
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=["s", "tidak-ada", "s", "", "q"],
+            ),
+        ):
+            self.menus._browse_cards(self.deck)
+
+        self.assertEqual(show_table.call_count, 2)
+        self.assertEqual(show_table.call_args.args[0], self.deck.cards)
+
+    def test_dot_is_valid_multiline_content_and_token_finishes_input(self) -> None:
+        with patch(
+            "src.ui.menus.display.console.input",
+            side_effect=["Pertanyaan", ".", ":selesai"],
+        ):
+            value = self.menus._multiline_input("Sisi depan")
+
+        self.assertEqual(value, "Pertanyaan\n.")
+
+    def test_escaped_completion_token_is_kept_as_content(self) -> None:
+        with patch(
+            "src.ui.menus.display.console.input",
+            side_effect=[r"\:selesai", ":selesai"],
+        ):
+            value = self.menus._multiline_input("Sisi depan")
+
+        self.assertEqual(value, ":selesai")
+
+    def test_markdown_import_previews_only_five_new_cards(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "contoh.md"
+            path.write_text(
+                "\n***\n".join(
+                    f"Pertanyaan {index}\n---\nJawaban {index}"
+                    for index in range(7)
+                ),
+                encoding="utf-8",
+            )
+            self.repository.save_deck(
+                Deck(
+                    name="Dek baru",
+                    cards=[Card(front="Pertanyaan 0", back="Jawaban lama")],
+                )
+            )
+            output = StringIO()
+            test_console = Console(file=output, width=100, force_terminal=False)
+            with (
+                patch("src.ui.menus.Path.cwd", return_value=Path(directory)),
+                patch.object(display, "console", test_console),
+                patch(
+                    "src.ui.menus.discover_markdown_files",
+                    return_value=[path],
+                ),
+                patch(
+                    "src.ui.menus.Prompt.ask",
+                    side_effect=["1", "Dek baru", "y"],
+                ),
+                patch("src.ui.menus.display.preview_cards") as preview,
+            ):
+                self.menus.import_menu()
+
+        self.assertEqual(len(preview.call_args.args[0]), 5)
+        imported_deck = self.repository.get_deck_by_name("Dek baru")
+        self.assertIsNotNone(imported_deck)
+        assert imported_deck is not None
+        self.assertEqual(len(imported_deck.cards), 7)
+        self.assertEqual(imported_deck.cards[0].back, "Jawaban lama")
+        self.assertIn("Duplikat dilewati: 1", output.getvalue())
+
+
+class DisplayTableTests(unittest.TestCase):
+    def test_card_table_renders_all_headers(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=100, force_terminal=False)
+
+        with patch.object(display, "console", test_console):
+            display.show_card_table(
+                [Card(front="Pertanyaan", back="Jawaban")]
+            )
+
+        self.assertIn("Depan", output.getvalue())
+        self.assertIn("Belakang", output.getvalue())
+
+    def test_deck_table_renders_all_headers(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=100, force_terminal=False)
+        deck = Deck(name="Contoh", cards=[Card(front="Pertanyaan", back="Jawaban")])
+        service = StudyService(MemoryRepository())
+
+        with patch.object(display, "console", test_console):
+            display.show_decks([deck], service.deck_stats)
+
+        self.assertIn("Nama", output.getvalue())
+        self.assertIn("Kartu", output.getvalue())
+
+    def test_card_table_shows_page_local_numbers(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=100, force_terminal=False)
+
+        with patch.object(display, "console", test_console):
+            display.show_card_table(
+                [
+                    Card(front="Pertanyaan pertama", back="Jawaban pertama"),
+                    Card(front="Pertanyaan kedua", back="Jawaban kedua"),
+                ]
+            )
+
+        self.assertIn("No.", output.getvalue())
+        self.assertIn("Pertanyaan pertama", output.getvalue())
+        self.assertIn("Pertanyaan kedua", output.getvalue())
+
+    def test_deck_and_card_menus_use_the_shared_rich_panel(self) -> None:
+        for menu_method, title in (
+            ("deck_menu", "KELOLA DEK"),
+            ("card_menu", "KELOLA KARTU"),
+        ):
+            with self.subTest(title=title):
+                output = StringIO()
+                test_console = Console(file=output, width=80, force_terminal=False)
+                repository = MemoryRepository()
+                menus = QuickdrawMenus(
+                    repository=repository,
+                    study_service=StudyService(repository),
+                    ai_service=object(),
+                )
+
+                with (
+                    patch.object(display, "console", test_console),
+                    patch("src.ui.menus.Prompt.ask", return_value="0"),
+                ):
+                    getattr(menus, menu_method)()
+
+                self.assertIn(title, output.getvalue())
+                self.assertIn("╭", output.getvalue())
+
+    def test_card_number_opens_matching_card_on_active_page(self) -> None:
+        repository = MemoryRepository()
+        cards = [
+            Card(front=f"Pertanyaan {index}", back=f"Jawaban {index}")
+            for index in range(1, 23)
+        ]
+        deck = Deck(name="Dek contoh", cards=cards)
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=object(),
+        )
+
+        with (
+            patch("src.ui.menus.display.show_card_table") as show_table,
+            patch("src.ui.menus.display.show_card_details") as show_details,
+            patch("src.ui.menus.Prompt.ask", side_effect=["n", "2", "q"]),
+        ):
+            menus._browse_cards(deck)
+
+        self.assertEqual(show_table.call_count, 3)
+        self.assertEqual(show_table.call_args_list[1].args[0], cards[20:])
+        self.assertEqual(show_details.call_args.args[0], cards[21])
 
 
 if __name__ == "__main__":

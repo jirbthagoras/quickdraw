@@ -24,7 +24,7 @@ Python Version: Python 3.11+
 
 Required Third-Party Libraries (requirements.txt):
   - typer>=0.12.0          # CLI entrypoint & single-command application runner
-  - rich>=13.9.0           # Interactive prompts, tables, panels, markdown, pager
+  - rich>=13.9.0           # Interactive prompts, tables, panels, markdown
   - tinydb>=4.8.0          # Pure JSON document storage engine
   - google-genai>=1.0.0    # Official Google Gemini SDK for structured JSON output
   - httpx2>=2.16.2         # Gemini SDK request-timeout exception handling
@@ -60,7 +60,7 @@ quickdraw/
     │   ├── __init__.py
     │   ├── cli.py               # Typer entrypoint launching interactive menu
     │   ├── menus.py             # Interactive sub-menus (Deck, Card, Import, AI)
-    │   └── display.py           # Rich tables, panels, pager, and study UI
+    │   └── display.py           # Rich tables, panels, and study UI
     └── utils/
         └── helpers.py           # UUID generator, UTC time helpers, file picker
 
@@ -255,31 +255,45 @@ Example Valid `.md` File (`samples/sample_deck.md`):
    [3] Kelola Kartu
          ├── [1] Tambahkan Kartu ke Dek (mendukung masukan beberapa baris)
          ├── [2] Lihat Kartu (tabel berpaginasi + pencarian)
-         ├── [3] Periksa Detail Kartu (Panel Markdown Rich)
-         └── [4] Hapus Kartu dari Dek
+         ├── [3] Periksa Detail Kartu (pilih nomor pada daftar)
+         └── [4] Hapus Kartu dari Dek (pilih nomor + konfirmasi)
    [4] Impor Dek dari Markdown (.md)
          ├── Langkah 1: Cari berkas `.md` di folder saat ini dan subfolder
          │             untuk dipilih, atau masukkan jalur berkas
          ├── Langkah 2: Masukkan nama dek tujuan (bawaan: nama berkas)
-         └── Langkah 3: Pratinjau jumlah kartu -> Konfirmasi & Impor
+         └── Langkah 3: Ringkasan jumlah baru/duplikat, pratinjau maksimal 5 kartu
+                       -> Konfirmasi & Impor
    [5] Buat Dek dengan Kecerdasan Buatan (Gemini)
          ├── Langkah 1: Periksa atau masukkan GEMINI_API_KEY
          ├── Langkah 2: Masukkan topik, nama dek, dan jumlah kartu (5-30)
          └── Langkah 3: Tampilkan proses -> Pratinjau kartu -> Simpan
+                       atau coba lagi dengan isian yang sama jika gagal
    [0] Keluar
   =============================================
+  - Semua menu dan pemilih dek menyediakan `0` untuk kembali.
+  - Daftar kartu menyediakan `Q` atau `0`; prompt teks menerima `:kembali`
+    (`\:kembali` memasukkan token sebagai teks literal);
+    konfirmasi menyediakan pilihan `[B] Kembali`.
+  - Masukan kartu multi-baris menerima `:kembali` untuk membuang seluruh kartu
+    yang belum disimpan. Tampilan kartu belajar menerima `0` sebelum membuka
+    jawaban, dan penilaian `0` mengakhiri sesi dengan kemajuan sebelumnya tetap tersimpan.
 
 6.3 Large Card List Handling (`src/ui/display.py`)
 To prevent terminal flooding when a deck has hundreds of cards:
-  - Default View: Rich Table showing `ID`, `Front` (max 38 chars, single-line,
-    `overflow="ellipsis"`), `Belakang` (maks. 38 karakter),
+  - Default View: Rich Table showing page-local `No.`, `ID`, `Depan` and
+    `Belakang` (maks. 38 karakter, satu baris, teks panjang dipotong),
     `Status` (`Baru`, `Jatuh tempo`, `Sedang dipelajari`, `Dikuasai`), dan `Interval`.
   - Kontrol interaktif pada daftar kartu:
       * `[N] Berikutnya` / `[P] Sebelumnya` (20 kartu per halaman)
       * `[S] Cari` (saring berdasarkan kata pada sisi depan/belakang)
+      * Kata kunci kosong menghapus pencarian; jumlah hasil, halaman, dan filter aktif
+        ditampilkan, dengan pesan khusus jika tidak ada hasil
       * `[D] Jatuh Tempo Saja` (aktif/nonaktifkan penyaring kartu jatuh tempo)
-      * `[A] Tampilkan Semua` (tampilkan tabel penuh dengan `console.pager(styles=True)`)
-      * `[V] Lihat <ID>` (tampilkan sisi depan dan belakang dalam `Rich.Panel`)
+      * Ketik nomor pada kolom `No.` untuk melihat detail atau memilih kartu
+        untuk diperiksa/dihapus; tidak ada pager eksternal
+  - Saat belajar, nilai `0` kembali ke menu; kemajuan yang sudah disimpan tetap ada.
+  - Masukan kartu multi-baris berakhir dengan `:selesai`; `\:selesai` atau
+    `\:kembali` memasukkan token tersebut sebagai teks.
 
 
 7. REFERENCE STARTER IMPLEMENTATION BLUEPRINT

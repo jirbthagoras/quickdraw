@@ -18,7 +18,10 @@ def show_decks(
     decks: list[Deck], stats_for: Callable[[Deck], DeckStats]
 ) -> None:
     table = Table(title="Dek Anda")
-    table.add_columns("Nama", "Kartu", "Jatuh Tempo", "Dikuasai")
+    table.add_column("Nama")
+    table.add_column("Kartu")
+    table.add_column("Jatuh Tempo")
+    table.add_column("Dikuasai")
     for deck in decks:
         stats: DeckStats = stats_for(deck)
         table.add_row(
@@ -31,22 +34,46 @@ def show_decks(
 
 
 def show_main_menu() -> None:
+    show_menu(
+        "QUICKDRAW",
+        [
+            ("1", "Mulai sesi belajar"),
+            ("2", "Kelola dek"),
+            ("3", "Kelola kartu"),
+            ("4", "Impor dek Markdown"),
+            ("5", "Buat dek dengan kecerdasan buatan"),
+            ("0", "Keluar"),
+        ],
+        subtitle="Belajar - Ulangi - Kuasai",
+    )
+
+
+def show_menu(
+    title: str, options: list[tuple[str, str]], subtitle: str = "Pilih salah satu opsi"
+) -> None:
     choices = Table.grid(padding=(0, 2))
     choices.add_column(style="bold cyan", justify="right")
     choices.add_column()
-    choices.add_row("1", "Mulai sesi belajar")
-    choices.add_row("2", "Kelola dek")
-    choices.add_row("3", "Kelola kartu")
-    choices.add_row("4", "Impor dek Markdown")
-    choices.add_row("5", "Buat dek dengan kecerdasan buatan")
-    choices.add_row("0", "Keluar")
+    for number, label in options:
+        choices.add_row(number, label)
     console.print(
         Panel.fit(
             choices,
-            title="[bold cyan]QUICKDRAW[/bold cyan]",
-            subtitle="[dim]Belajar - Ulangi - Kuasai[/dim]",
+            title=f"[bold cyan]{title}[/bold cyan]",
+            subtitle=f"[dim]{subtitle}[/dim]",
             border_style="cyan",
             padding=(1, 2),
+        )
+    )
+
+
+def show_section(title: str, subtitle: str = "") -> None:
+    console.print(
+        Panel.fit(
+            subtitle or "Quickdraw",
+            title=f"[bold cyan]{title}[/bold cyan]",
+            border_style="cyan",
+            padding=(0, 2),
         )
     )
 
@@ -69,10 +96,17 @@ def show_stats(deck: Deck, stats: DeckStats) -> None:
     console.print(table)
 
 
-def show_card_table(cards: list[Card], title: str = "Kartu") -> None:
+def show_card_table(
+    cards: list[Card], title: str = "Kartu", first_number: int = 1
+) -> None:
     table = Table(title=title)
-    table.add_columns("ID", "Depan", "Belakang", "Status", "Interval (hari)")
-    for card in cards:
+    table.add_column("No.", justify="right", style="bold cyan")
+    table.add_column("ID")
+    table.add_column("Depan")
+    table.add_column("Belakang")
+    table.add_column("Status")
+    table.add_column("Interval (hari)")
+    for number, card in enumerate(cards, start=first_number):
         if card.stats.repetitions == 0 and card.stats.lapses == 0:
             status = "Baru"
         elif parse_utc(card.stats.next_review) <= datetime.now(timezone.utc):
@@ -82,6 +116,7 @@ def show_card_table(cards: list[Card], title: str = "Kartu") -> None:
         else:
             status = "Sedang dipelajari"
         table.add_row(
+            str(number),
             card.id,
             _short_text(card.front),
             _short_text(card.back),
@@ -109,7 +144,7 @@ def show_card_details(card: Card) -> None:
     )
 
 
-def show_study_card(card: Card, index: int, total: int) -> None:
+def show_study_card(card: Card, index: int, total: int) -> bool:
     console.print(
         Panel.fit(
             Markdown(card.front),
@@ -119,7 +154,11 @@ def show_study_card(card: Card, index: int, total: int) -> None:
             width=min(console.width, 72),
         )
     )
-    console.input("[dim]Tekan Enter untuk melihat jawaban...[/dim]")
+    action = console.input(
+        "[dim]Tekan Enter untuk melihat jawaban atau Q/0 untuk kembali...[/dim]"
+    )
+    if action.strip().casefold() in {"0", "q"}:
+        return False
     console.print(
         Panel.fit(
             Markdown(card.back),
@@ -129,6 +168,7 @@ def show_study_card(card: Card, index: int, total: int) -> None:
             width=min(console.width, 72),
         )
     )
+    return True
 
 
 def preview_cards(cards: list[Card], title: str) -> None:
