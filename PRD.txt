@@ -1,0 +1,391 @@
+================================================================================
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+Project Name: Quickdraw
+Version: 1.1
+Date: November 30, 2026
+================================================================================
+
+1. EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Quickdraw is a modular, local-first command-line flashcard application inspired by
+Anki. Built with Python, Typer, and Rich, it features a pure interactive terminal
+menu loop for all operations—including deck management, card browsing, SM-2
+spaced-repetition study sessions, divider-based Markdown (.md) deck importing,
+and AI-powered deck generation via Google's official `google-genai` SDK.
+
+All persistence is strictly backed by a human-readable `.json` file managed
+through TinyDB behind a decoupled Repository ("agnostic ORM") abstraction so
+business logic and UI layers remain completely independent of the database.
+
+
+2. TECH STACK & DEPENDENCIES
+--------------------------------------------------------------------------------
+Python Version: Python 3.11+
+
+Required Third-Party Libraries (requirements.txt):
+  - typer>=0.12.0          # CLI entrypoint & single-command application runner
+  - rich>=13.9.0           # Interactive prompts, tables, panels, markdown, pager
+  - tinydb>=4.8.0          # Pure JSON document storage engine
+  - google-genai>=1.0.0    # Official Google Gemini SDK for structured JSON output
+  - httpx2>=2.16.2         # Gemini SDK request-timeout exception handling
+  - pydantic>=2.9.0        # Schema validation for AI responses & data integrity
+  - python-dotenv>=1.0.1   # Loading GEMINI_API_KEY from local .env files
+
+Standard Library Modules Used:
+  - dataclasses, datetime, uuid, pathlib, re, os, typing
+
+
+3. MODULAR PROJECT ARCHITECTURE & FOLDER STRUCTURE
+--------------------------------------------------------------------------------
+quickdraw/
+├── .env.example                 # Template: GEMINI_API_KEY="your_api_key_here"
+├── .gitignore                   # Ignores .env, __pycache__, .venv, data/*.json
+├── requirements.txt             # Python package dependencies
+├── PRD.txt                      # This Product Requirements Document
+├── data/
+│   └── database.json            # Single TinyDB JSON file (auto-created)
+├── samples/
+│   └── sample_deck.md           # Example divider-based Markdown import file
+└── src/
+    ├── __init__.py
+    ├── main.py                  # Application bootstrap & dependency wiring
+    ├── models.py                # Pure Python dataclasses (Deck, Card, CardStats)
+    ├── storage.py               # Agnostic ORM / Repository wrapping TinyDB
+    ├── services/
+    │   ├── __init__.py
+    │   ├── study_service.py     # Anki SM-2 algorithm & deck stats calculation
+    │   ├── io_service.py        # Divider-based Markdown (.md) parser & importer
+    │   └── ai_service.py        # Google GenAI structured JSON deck generator
+    ├── ui/
+    │   ├── __init__.py
+    │   ├── cli.py               # Typer entrypoint launching interactive menu
+    │   ├── menus.py             # Interactive sub-menus (Deck, Card, Import, AI)
+    │   └── display.py           # Rich tables, panels, pager, and study UI
+    └── utils/
+        └── helpers.py           # UUID generator, UTC time helpers, file picker
+
+Architectural Dependency Rules (Strict Separation of Concerns):
+  [UI Layer: cli.py, menus.py, display.py]
+        │  Calls methods & passes/receives pure dataclasses
+        ▼
+  [Service Layer: study_service.py, io_service.py, ai_service.py]
+        │  Pure business logic; NEVER imports typer, rich, or tinydb
+        ▼
+  [Storage Layer: storage.py]
+        │  Translates dataclasses <-> TinyDB JSON documents
+        ▼
+  [Data Layer: data/database.json]
+
+
+4. DATA MODELS & DATABASE SCHEMA (models.py & storage.py)
+--------------------------------------------------------------------------------
+4.1 Pure Python Models (`src/models.py`)
+Only SM-2 scheduling fields are tracked per card:
+
+  CardStats:
+    - repetitions: int = 0            # Consecutive successful reviews
+    - interval_days: int = 0          # Current review interval in days
+    - ease_factor: float = 2.5        # SM-2 easiness multiplier (min 1.3)
+    - next_review: str                # ISO-8601 UTC timestamp
+    - lapses: int = 0                 # Number of times card was rated "Again"
+
+  Card:
+    - id: str                         # 8-char hex UUID (e.g., "c9f8e7d6")
+    - front: str                      # Question / prompt (supports Markdown)
+    - back: str                       # Answer / explanation (supports Markdown)
+    - stats: CardStats                # Embedded SM-2 scheduling state
+
+  Deck:
+    - id: str                         # 8-char hex UUID (e.g., "d1a2b3c4")
+    - name: str                       # Unique case-insensitive deck title
+    - created_at: str                 # ISO-8601 UTC timestamp
+    - cards: list[Card]               # Ordered list of cards in the deck
+
+4.2 Sample `data/database.json` Structure (TinyDB Output)
+  {
+    "decks": {
+      "1": {
+        "id": "d1a2b3c4",
+        "name": "Linux Networking",
+        "created_at": "2026-11-30T03:00:00+00:00",
+        "cards": [
+          {
+            "id": "c9f8e7d6",
+            "front": "Which command shows active listening sockets?",
+            "back": "`ss -tulnp`",
+            "stats": {
+              "repetitions": 2,
+              "interval_days": 6,
+              "ease_factor": 2.5,
+              "next_review": "2026-12-06T03:00:00+00:00",
+              "lapses": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+
+4.3 Agnostic ORM Interface (`src/storage.py`)
+`TinyDBDeckRepository` encapsulates all TinyDB calls (`TinyDB(path, indent=2)`):
+  - `get_all_decks() -> list[Deck]`
+  - `get_deck_by_id(deck_id: str) -> Deck | None`
+  - `get_deck_by_name(name: str) -> Deck | None`
+  - `save_deck(deck: Deck) -> None`         # Uses upsert() on deck.id
+  - `delete_deck(deck_id: str) -> bool`     # Uses remove() on deck.id
+
+
+5. CORE FEATURES & BUSINESS LOGIC SPECIFICATIONS
+--------------------------------------------------------------------------------
+5.1 Anki SM-2 Spaced Repetition Engine (`src/services/study_service.py`)
+When studying a deck, fetch all cards where `card.stats.next_review <= now_utc`
+(which automatically includes brand-new cards where `next_review` defaults to
+creation time).
+
+User Rating Mapping (1-4):
+  [1] Ulangi (Quality = 1) -> Tidak ingat / jawaban salah
+  [2] Sulit  (Quality = 3) -> Ingat dengan kesulitan besar
+  [3] Baik   (Quality = 4) -> Ingat dengan sedikit usaha
+  [4] Mudah  (Quality = 5) -> Ingat dengan mudah
+
+SM-2 Calculation Rules:
+  1. If Rating == Again (q < 3):
+       - `lapses += 1`
+       - `repetitions = 0`
+       - `interval_days = 0` (due immediately)
+       - `ease_factor = max(1.3, ease_factor - 0.20)`
+  2. If Rating in {Hard, Good, Easy} (q >= 3):
+       - If `repetitions == 0`: `interval_days = 1`
+       - Else if `repetitions == 1`: `interval_days = 6`
+       - Else: `interval_days = round(interval_days * ease_factor)`
+       - Apply Rating Modifiers:
+           * Hard: `interval_days = max(1, round(interval_days * 0.8))`
+           * Good: `interval_days = interval_days`
+           * Easy: `interval_days = round(interval_days * 1.3)`
+       - `repetitions += 1`
+       - `ease_factor = max(1.3, ease_factor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)))`
+  Study sessions process a snapshot of cards due at session start. Each card is
+  reviewed at most once per session; Again cards remain due for the next session.
+  3. Set `next_review = (now_utc + timedelta(days=interval_days)).isoformat()`.
+  4. Save updated deck immediately after each card review so progress is never
+     lost if the user exits mid-session.
+
+5.2 Deck Statistics (`src/services/study_service.py`)
+Computed dynamically from SM-2 scheduling fields of cards in the deck:
+  - Total Cards: `len(deck.cards)`
+  - New Cards: `repetitions == 0 and lapses == 0`
+  - Due Today: `next_review <= now_utc`
+  - Learning Cards: `repetitions > 0 and interval_days < 21`
+  - Mastered Cards: `interval_days >= 21`
+  - Average Ease Factor: Mean of `ease_factor` across all cards (default 2.50)
+  - Total Lapses: Sum of `lapses` across all cards
+
+5.3 Divider-Based Markdown (.md) Importer (`src/services/io_service.py`)
+File Format Specification:
+  - Cards are separated by a horizontal rule of three asterisks: `***`
+  - Within each card block, `front` and `back` are separated by three dashes: `---`
+  - Fenced code blocks containing `---` or `***` are protected so multi-line
+    code snippets never prematurely split a card.
+  - Deck name is supplied via interactive prompt (defaulting to the `.md`
+    filename stem). If the deck already exists, new cards are appended
+    (skipping exact `front` duplicates).
+
+Example Valid `.md` File (`samples/sample_deck.md`):
+  Berapa kompleksitas waktu pencarian biner?
+  ---
+  `O(log n)` pada larik yang sudah diurutkan.
+  ***
+  Tuliskan fungsi Python untuk membalik urutan elemen dalam daftar.
+  ---
+  ```python
+  def reverse_in_place(items: list) -> None:
+      items.reverse()
+  ```
+
+5.4 AI Deck Generation (`src/services/ai_service.py`)
+  - Uses `from google import genai` and `google.genai.types.GenerateContentConfig`.
+  - Model: `gemini-3.8-flash` (fast structured JSON generation).
+  - API Key Resolution Order:
+      1. Environment variable `GEMINI_API_KEY` (loaded via `python-dotenv` from `.env`).
+      2. Interactive prompt in the CLI if `GEMINI_API_KEY` is not set (with option
+         to save it to `.env`).
+  - Pydantic Schema passed to `response_schema`:
+      class GeneratedCardSchema(BaseModel):
+          front: str
+          back: str
+
+      class GeneratedDeckSchema(BaseModel):
+          cards: list[GeneratedCardSchema]
+  - Request Config:
+      `response_mime_type="application/json"`
+      `response_schema=GeneratedDeckSchema`
+  - Prompt Gemini in Indonesian and require all card questions, answers, and
+    explanations to be written in natural Indonesian. Preserve code syntax and
+    technical names as-is, explaining technical terms in Indonesian.
+  - Validates output via `GeneratedDeckSchema.model_validate_json(response.text)`,
+    converts items into `Card` dataclasses, attaches them to the user-specified
+    deck name, and returns the unsaved deck to the UI.
+  - The UI previews all generated cards and asks for confirmation before
+    persisting. If a deck with that name already exists, new cards are appended
+    after confirmation and exact front-text duplicates are skipped.
+
+
+6. INTERACTIVE CLI & MENU ARCHITECTURE (Typer + Rich)
+--------------------------------------------------------------------------------
+6.1 Entrypoint Behavior (`src/ui/cli.py`)
+  - Pure Interactive Menu Architecture: Running `python -m src.main` (or
+    `quickdraw`) launches the persistent Rich Interactive Main Menu Loop
+    directly with no subcommands.
+  - All user-facing menu text, prompts, and application messages are in
+    Indonesian.
+  - All workflows (Study, Deck Management, Card Management, Markdown Import, and
+    AI Generation) are driven through guided Rich prompts, numbered selections,
+    and confirmation dialogs.
+
+6.2 Interactive Menu Tree (`src/ui/menus.py`)
+  =============================================
+   QUICKDRAW — MENU UTAMA
+  =============================================
+   [1] Mulai Sesi Belajar (Anki SM-2)
+   [2] Kelola Dek
+         ├── [1] Lihat Semua Dek (Tabel Rich: Nama, Jumlah, Jatuh Tempo, Dikuasai)
+         ├── [2] Buat Dek Baru
+         ├── [3] Lihat Statistik SM-2 Dek
+         └── [4] Hapus Dek (dengan konfirmasi)
+   [3] Kelola Kartu
+         ├── [1] Tambahkan Kartu ke Dek (mendukung masukan beberapa baris)
+         ├── [2] Lihat Kartu (tabel berpaginasi + pencarian)
+         ├── [3] Periksa Detail Kartu (Panel Markdown Rich)
+         └── [4] Hapus Kartu dari Dek
+   [4] Impor Dek dari Markdown (.md)
+         ├── Langkah 1: Cari berkas `.md` di folder saat ini dan subfolder
+         │             untuk dipilih, atau masukkan jalur berkas
+         ├── Langkah 2: Masukkan nama dek tujuan (bawaan: nama berkas)
+         └── Langkah 3: Pratinjau jumlah kartu -> Konfirmasi & Impor
+   [5] Buat Dek dengan Kecerdasan Buatan (Gemini)
+         ├── Langkah 1: Periksa atau masukkan GEMINI_API_KEY
+         ├── Langkah 2: Masukkan topik, nama dek, dan jumlah kartu (5-30)
+         └── Langkah 3: Tampilkan proses -> Pratinjau kartu -> Simpan
+   [0] Keluar
+  =============================================
+
+6.3 Large Card List Handling (`src/ui/display.py`)
+To prevent terminal flooding when a deck has hundreds of cards:
+  - Default View: Rich Table showing `ID`, `Front` (max 38 chars, single-line,
+    `overflow="ellipsis"`), `Belakang` (maks. 38 karakter),
+    `Status` (`Baru`, `Jatuh tempo`, `Sedang dipelajari`, `Dikuasai`), dan `Interval`.
+  - Kontrol interaktif pada daftar kartu:
+      * `[N] Berikutnya` / `[P] Sebelumnya` (20 kartu per halaman)
+      * `[S] Cari` (saring berdasarkan kata pada sisi depan/belakang)
+      * `[D] Jatuh Tempo Saja` (aktif/nonaktifkan penyaring kartu jatuh tempo)
+      * `[A] Tampilkan Semua` (tampilkan tabel penuh dengan `console.pager(styles=True)`)
+      * `[V] Lihat <ID>` (tampilkan sisi depan dan belakang dalam `Rich.Panel`)
+
+
+7. REFERENCE STARTER IMPLEMENTATION BLUEPRINT
+--------------------------------------------------------------------------------
+Below are the core module contracts to implement first:
+
+7.1 `src/models.py`
+  from dataclasses import dataclass, field, asdict
+  from datetime import datetime, timezone
+  import uuid
+
+  def now_utc_iso() -> str:
+      return datetime.now(timezone.utc).isoformat()
+
+  def short_id() -> str:
+      return uuid.uuid4().hex[:8]
+
+  @dataclass
+  class CardStats:
+      repetitions: int = 0
+      interval_days: int = 0
+      ease_factor: float = 2.5
+      next_review: str = field(default_factory=now_utc_iso)
+      lapses: int = 0
+
+  @dataclass
+  class Card:
+      front: str
+      back: str
+      id: str = field(default_factory=short_id)
+      stats: CardStats = field(default_factory=CardStats)
+
+      @classmethod
+      def from_dict(cls, data: dict) -> "Card":
+          return cls(
+              id=data["id"],
+              front=data["front"],
+              back=data["back"],
+              stats=CardStats(**data.get("stats", {})),
+          )
+
+  @dataclass
+  class Deck:
+      name: str
+      id: str = field(default_factory=short_id)
+      created_at: str = field(default_factory=now_utc_iso)
+      cards: list[Card] = field(default_factory=list)
+
+      def to_dict(self) -> dict:
+          return asdict(self)
+
+      @classmethod
+      def from_dict(cls, data: dict) -> "Deck":
+          return cls(
+              id=data["id"],
+              name=data["name"],
+              created_at=data["created_at"],
+              cards=[Card.from_dict(c) for c in data.get("cards", [])],
+          )
+
+7.2 `src/storage.py`
+  from pathlib import Path
+  from tinydb import TinyDB, Query
+  from src.models import Deck
+
+  class TinyDBDeckRepository:
+      def __init__(self, db_path: str | Path = "data/database.json"):
+          Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+          self._db = TinyDB(db_path, indent=2)
+          self._table = self._db.table("decks")
+          self._query = Query()
+
+      def get_all_decks(self) -> list[Deck]:
+          return [Deck.from_dict(doc) for doc in self._table.all()]
+
+      def get_deck_by_id(self, deck_id: str) -> Deck | None:
+          doc = self._table.get(self._query.id == deck_id)
+          return Deck.from_dict(doc) if doc else None
+
+      def get_deck_by_name(self, name: str) -> Deck | None:
+          target = name.strip().lower()
+          doc = self._table.get(self._query.name.test(lambda v: v.lower() == target))
+          return Deck.from_dict(doc) if doc else None
+
+      def save_deck(self, deck: Deck) -> None:
+          self._table.upsert(deck.to_dict(), self._query.id == deck.id)
+
+      def delete_deck(self, deck_id: str) -> bool:
+          removed = self._table.remove(self._query.id == deck_id)
+          return len(removed) > 0
+
+
+8. DEVELOPMENT MILESTONES & VERIFICATION CHECKLIST
+--------------------------------------------------------------------------------
+Phase 1: Foundation & Persistence
+  [ ] Initialize virtual environment & install requirements.txt
+  [ ] Implement `src/models.py`, `src/storage.py`, and `src/utils/helpers.py`
+  [ ] Verify `data/database.json` is generated cleanly with `indent=2`
+
+Phase 2: Core Business Services
+  [ ] Implement `src/services/study_service.py` (SM-2 math & stats aggregation)
+  [ ] Implement `src/services/io_service.py` (`***` and `---` Markdown parser)
+  [ ] Implement `src/services/ai_service.py` (`google-genai` structured output)
+
+Phase 3: Rich & Typer Interactive UI
+  [ ] Implement `src/ui/display.py` (Rich tables, Markdown panels, study loop)
+  [ ] Implement `src/ui/menus.py` & `src/ui/cli.py` (Interactive menu navigation)
+  [ ] Test full end-to-end flow: AI Generate -> List/Page Cards -> Study -> Import .md
+================================================================================

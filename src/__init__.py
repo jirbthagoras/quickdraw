@@ -1,0 +1,1 @@
+"""Quickdraw flashcard application."""
