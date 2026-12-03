@@ -1,7 +1,8 @@
 # Quickdraw
 
-Quickdraw adalah aplikasi kartu belajar berbasis terminal yang menyimpan data
-secara lokal. Aplikasi ini dibuat dengan Python, Typer, Rich, dan TinyDB.
+Quickdraw adalah aplikasi kartu belajar yang menyimpan data secara lokal.
+Aplikasi ini dibuat dengan Python, Typer, Rich, NiceGUI, dan TinyDB. Anda dapat
+menggunakan antarmuka terminal atau antarmuka web lokal.
 
 ## Menjalankan aplikasi
 
@@ -13,6 +14,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.main
 ```
+
+Untuk menggunakan antarmuka web, jalankan perintah berikut dari folder proyek:
+
+```bash
+python -m src.web_main
+```
+
+Quickdraw akan tersedia di `http://127.0.0.1:8080` dan hanya menerima koneksi
+dari perangkat yang sama. CLI tetap tersedia melalui `python -m src.main`.
 
 Aplikasi akan membuat `data/database.json` saat pertama kali dijalankan. Untuk
 membuat dek dengan AI, salin `.env.example` menjadi `.env`, lalu masukkan kunci

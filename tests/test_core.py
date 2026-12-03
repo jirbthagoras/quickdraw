@@ -10,6 +10,7 @@ from httpx2 import TimeoutException
 from google.genai.errors import APIError
 from src.models import Card, Deck
 from src.services.ai_service import AIService, AIServiceError
+from src.services.application_service import QuickdrawActions
 from src.services.io_service import import_markdown, parse_markdown_cards
 from src.services.study_service import StudyService
 from src.storage import TinyDBDeckRepository
@@ -126,6 +127,86 @@ class MarkdownImportTests(unittest.TestCase):
         self.assertEqual(len(deck.cards), 2)
         self.assertEqual(deck.cards[0].back, "Original answer")
         self.assertEqual(deck.cards[1].front, "New card")
+
+
+class QuickdrawActionsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repository = MemoryRepository()
+        self.ai_service = AIService()
+        self.actions = QuickdrawActions(
+            self.repository,
+            StudyService(self.repository),
+            self.ai_service,
+        )
+
+    def test_create_deck_normalizes_name_and_rejects_duplicate(self) -> None:
+        deck = self.actions.create_deck("  Biology  ")
+
+        self.assertEqual(deck.name, "Biology")
+        with self.assertRaisesRegex(ValueError, "sudah ada"):
+            self.actions.create_deck("biology")
+
+    def test_add_and_delete_card_persist_changes(self) -> None:
+        deck = self.actions.create_deck("Biology")
+
+        card = self.actions.add_card(deck.id, "  Question  ", "  Answer  ")
+
+        self.assertEqual((card.front, card.back), ("Question", "Answer"))
+        self.assertEqual(
+            self.actions.delete_card(deck.id, card.id),
+            card,
+        )
+        self.assertEqual(self.actions.get_deck(deck.id).cards, [])
+
+    def test_markdown_preview_reports_duplicates_without_saving(self) -> None:
+        deck = self.actions.create_deck("Biology")
+        self.actions.add_card(deck.id, "Existing", "Original")
+
+        preview = self.actions.preview_markdown_import(
+            "Existing\n---\nChanged\n***\nNew\n---\nAnswer\n***\nNew\n---\nAgain",
+            "biology",
+        )
+
+        self.assertEqual(preview.total_cards, 3)
+        self.assertEqual(preview.duplicate_count, 2)
+        self.assertEqual([card.front for card in preview.new_cards], ["New"])
+        self.assertEqual(len(self.actions.get_deck(deck.id).cards), 1)
+
+    def test_import_markdown_content_saves_only_new_cards(self) -> None:
+        deck = self.actions.create_deck("Biology")
+        self.actions.add_card(deck.id, "Existing", "Original")
+
+        imported, added = self.actions.import_markdown_content(
+            "Existing\n---\nReplacement\n***\nNew\n---\nAnswer",
+            "biology",
+        )
+
+        self.assertEqual(imported.id, deck.id)
+        self.assertEqual(added, 1)
+        self.assertEqual(
+            [(card.front, card.back) for card in imported.cards],
+            [("Existing", "Original"), ("New", "Answer")],
+        )
+
+    def test_save_generated_deck_merges_only_new_fronts(self) -> None:
+        existing = self.actions.create_deck("Biology")
+        self.actions.add_card(existing.id, "Existing", "Original")
+        generated = Deck(
+            name="biology",
+            cards=[
+                Card(front="Existing", back="Generated replacement"),
+                Card(front="New", back="New answer"),
+            ],
+        )
+
+        saved, added = self.actions.save_generated_deck(generated)
+
+        self.assertEqual(saved.id, existing.id)
+        self.assertEqual(added, 1)
+        self.assertEqual(
+            [(card.front, card.back) for card in saved.cards],
+            [("Existing", "Original"), ("New", "New answer")],
+        )
 
 
 class StorageTests(unittest.TestCase):

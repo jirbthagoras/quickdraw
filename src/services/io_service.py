@@ -78,7 +78,19 @@ def import_markdown(
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(f"Berkas Markdown tidak ditemukan: {source}")
-    parsed_cards = parse_markdown_cards(source.read_text(encoding="utf-8"))
+    return import_markdown_text(
+        source.read_text(encoding="utf-8"),
+        deck_name,
+        repository,
+    )
+
+
+def import_markdown_text(
+    text: str,
+    deck_name: str,
+    repository: DeckRepository,
+) -> tuple[Deck, int]:
+    parsed_cards = parse_markdown_cards(text)
     if not deck_name.strip():
         raise ValueError("Nama dek tidak boleh kosong.")
 

@@ -6,7 +6,7 @@ from rich.prompt import Prompt
 
 from src.models import Card, Deck
 from src.services.ai_service import AIService, AIServiceError
-from src.services.io_service import import_markdown, parse_markdown_cards
+from src.services.application_service import QuickdrawActions
 from src.services.study_service import StudyService
 from src.storage import TinyDBDeckRepository
 from src.ui import display
@@ -27,6 +27,7 @@ class QuickdrawMenus:
         self.repository = repository
         self.study_service = study_service
         self.ai_service = ai_service
+        self.actions = QuickdrawActions(repository, study_service, ai_service)
 
     def run(self) -> None:
         while True:
@@ -75,15 +76,14 @@ class QuickdrawMenus:
                     name = self._ask_text("Nama dek").strip()
                 except _BackToPreviousMenu:
                     continue
-                if not name:
-                    display.console.print("[red]Nama dek tidak boleh kosong.[/red]")
-                elif self.repository.get_deck_by_name(name):
-                    display.console.print(
-                        "[red]Dek dengan nama tersebut sudah ada.[/red]"
-                    )
+                try:
+                    deck = self.actions.create_deck(name)
+                except ValueError as error:
+                    display.console.print(f"[red]{error}[/red]")
                 else:
-                    self.repository.save_deck(Deck(name=name))
-                    display.console.print(f"Dek [bold]{name}[/bold] berhasil dibuat.")
+                    display.console.print(
+                        f"Dek [bold]{deck.name}[/bold] berhasil dibuat."
+                    )
             elif choice == "3":
                 deck = self._choose_deck()
                 if deck:
@@ -99,7 +99,7 @@ class QuickdrawMenus:
                 except _BackToPreviousMenu:
                     continue
                 if confirmed:
-                    self.repository.delete_deck(deck.id)
+                    self.actions.delete_deck(deck.id)
                     display.console.print("Dek berhasil dihapus.")
 
     def card_menu(self) -> None:
@@ -132,8 +132,7 @@ class QuickdrawMenus:
                 except _BackToPreviousMenu:
                     display.console.print("Pengisian kartu dibatalkan.")
                     continue
-                deck.cards.append(Card(front=front, back=back))
-                self.repository.save_deck(deck)
+                self.actions.add_card(deck.id, front, back)
                 display.console.print("Kartu berhasil ditambahkan.")
             elif choice == "2":
                 deck = self._choose_deck()
@@ -154,8 +153,7 @@ class QuickdrawMenus:
                     except _BackToPreviousMenu:
                         continue
                     if confirmed:
-                        deck.cards.remove(card)
-                        self.repository.save_deck(deck)
+                        self.actions.delete_card(deck.id, card.id)
                         display.console.print("Kartu berhasil dihapus.")
 
     def study_menu(self) -> None:
@@ -163,7 +161,7 @@ class QuickdrawMenus:
         deck = self._choose_deck()
         if deck is None:
             return
-        due_cards = self.study_service.due_cards(deck)
+        due_cards = self.actions.due_cards(deck)
         if not due_cards:
             display.console.print("Tidak ada kartu yang perlu dipelajari. Bagus!")
             return
@@ -190,7 +188,7 @@ class QuickdrawMenus:
                     "Kembali ke menu sebelumnya. Kemajuan yang sudah dinilai tetap tersimpan."
                 )
                 return
-            self.study_service.review_card(deck.id, card.id, int(rating))
+            self.actions.review_card(deck.id, card.id, int(rating))
         display.console.print(
             "Sesi belajar selesai. Kemajuan disimpan setelah setiap penilaian."
         )
@@ -237,33 +235,21 @@ class QuickdrawMenus:
             display.console.print("[red]Nama dek tidak boleh kosong.[/red]")
             return
         try:
-            parsed = parse_markdown_cards(path.read_text(encoding="utf-8"))
+            content = path.read_text(encoding="utf-8")
+            preview = self.actions.preview_markdown_import(content, deck_name)
         except (OSError, UnicodeError, ValueError) as error:
             display.console.print(f"[red]Berkas tidak dapat dibaca: {error}[/red]")
             return
-        if not parsed:
+        if not preview.total_cards:
             display.console.print(
                 "[yellow]Tidak ada kartu di dalam berkas itu.[/yellow]"
             )
             return
-        existing_deck = self.repository.get_deck_by_name(deck_name)
-        seen_fronts = (
-            {card.front for card in existing_deck.cards}
-            if existing_deck is not None
-            else set()
-        )
-        new_cards: list[Card] = []
-        duplicate_count = 0
-        for front, back in parsed:
-            if front in seen_fronts:
-                duplicate_count += 1
-            else:
-                new_cards.append(Card(front=front, back=back))
-                seen_fronts.add(front)
 
-        if not new_cards:
+        if not preview.new_cards:
             display.console.print(
-                f"Semua {len(parsed)} kartu sudah ada di dek [bold]{deck_name}[/bold]. "
+                f"Semua {preview.total_cards} kartu sudah ada di dek "
+                f"[bold]{deck_name}[/bold]. "
                 "Tidak ada perubahan."
             )
             return
@@ -273,21 +259,23 @@ class QuickdrawMenus:
         )
         preview_limit = 5
         display.console.print(
-            f"Total: {len(parsed)} | Kartu baru: {len(new_cards)} | "
-            f"Duplikat dilewati: {duplicate_count}"
+            f"Total: {preview.total_cards} | "
+            f"Kartu baru: {len(preview.new_cards)} | "
+            f"Duplikat dilewati: {preview.duplicate_count}"
         )
         display.preview_cards(
-            new_cards[:preview_limit],
-            f"Pratinjau {min(len(new_cards), preview_limit)} kartu baru",
+            preview.new_cards[:preview_limit],
+            f"Pratinjau {min(len(preview.new_cards), preview_limit)} kartu baru",
         )
-        if len(new_cards) > preview_limit:
+        if len(preview.new_cards) > preview_limit:
             display.console.print(
-                f"[dim]... dan {len(new_cards) - preview_limit} kartu baru lainnya "
+                f"[dim]... dan {len(preview.new_cards) - preview_limit} "
+                "kartu baru lainnya "
                 "tidak ditampilkan.[/dim]"
             )
         try:
             confirmed = self._ask_confirmation(
-                f"Impor {len(new_cards)} kartu baru ke dek ini?"
+                f"Impor {len(preview.new_cards)} kartu baru ke dek ini?"
             )
         except _BackToPreviousMenu:
             display.console.print("Impor dibatalkan.")
@@ -296,13 +284,13 @@ class QuickdrawMenus:
             display.console.print("Impor dibatalkan.")
             return
         try:
-            deck, added = import_markdown(path, deck_name, self.repository)
-        except (OSError, UnicodeError, ValueError) as error:
+            deck, added = self.actions.import_markdown_content(content, deck_name)
+        except ValueError as error:
             display.console.print(f"[red]Impor gagal: {error}[/red]")
             return
         display.console.print(
             f"Berhasil mengimpor {added} kartu baru ke dek [bold]{deck.name}[/bold]; "
-            f"{len(parsed) - added} kartu duplikat dilewati."
+            f"{preview.total_cards - added} kartu duplikat dilewati."
         )
 
     def ai_menu(self) -> None:
@@ -360,7 +348,7 @@ class QuickdrawMenus:
                 with display.console.status(
                     "Membuat kartu dengan Gemini (proses ini dapat memerlukan hingga 60 detik)..."
                 ):
-                    generated_deck = self.ai_service.generate_deck(
+                    generated_deck = self.actions.generate_deck(
                         topic, deck_name, card_count, api_key
                     )
                 break
@@ -383,22 +371,9 @@ class QuickdrawMenus:
             display.console.print("Dek dibuang; tidak ada yang disimpan.")
             return
 
-        existing = self.repository.get_deck_by_name(generated_deck.name)
-        if existing is None:
-            self.repository.save_deck(generated_deck)
-            saved_count = len(generated_deck.cards)
-        else:
-            existing_fronts = {card.front for card in existing.cards}
-            new_cards = []
-            for card in generated_deck.cards:
-                if card.front not in existing_fronts:
-                    new_cards.append(card)
-                    existing_fronts.add(card.front)
-            existing.cards.extend(new_cards)
-            if new_cards:
-                self.repository.save_deck(existing)
-            saved_count = len(new_cards)
-            generated_deck = existing
+        generated_deck, saved_count = self.actions.save_generated_deck(
+            generated_deck
+        )
         display.console.print(
             f"{saved_count} kartu baru disimpan ke dek [bold]{generated_deck.name}[/bold]."
         )
