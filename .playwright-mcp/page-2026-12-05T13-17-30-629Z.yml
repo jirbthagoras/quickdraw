@@ -1,0 +1,106 @@
+- generic [ref=f4e1]:
+  - generic [ref=f4e3]:
+    - banner [ref=f4e4]:
+      - generic [ref=f4e5]:
+        - generic [aria-hidden] [ref=f4e7]: style
+        - generic [ref=f4e8]: Quickdraw
+        - generic [ref=f4e9]: Belajar • Ulangi • Kuasai
+      - button [ref=f4e10] [cursor=pointer]:
+        - img [aria-hidden] [ref=f4e12]:
+          - generic [aria-hidden] [ref=f4e13]: brightness_4
+    - main [ref=f4e15]:
+      - generic [ref=f4e18]:
+        - generic [ref=f4e19]: Kartu belajar yang tersimpan di perangkat ini.
+        - tablist [ref=f4e20]:
+          - generic [ref=f4e21]:
+            - tab "Dek" [ref=f4e22] [cursor=pointer]:
+              - generic [ref=f4e23]:
+                - generic [aria-hidden] [ref=f4e25]: style
+                - generic [ref=f4e26]: Dek
+            - tab "Kartu" [selected] [ref=f4e28] [cursor=pointer]:
+              - generic [ref=f4e29]:
+                - generic [aria-hidden] [ref=f4e31]: view_list
+                - generic [ref=f4e32]: Kartu
+            - tab "Belajar" [ref=f4e34] [cursor=pointer]:
+              - generic [ref=f4e35]:
+                - generic [aria-hidden] [ref=f4e37]: school
+                - generic [ref=f4e38]: Belajar
+            - tab "Impor" [ref=f4e40] [cursor=pointer]:
+              - generic [ref=f4e41]:
+                - generic [aria-hidden] [ref=f4e43]: upload_file
+                - generic [ref=f4e44]: Impor
+            - tab "Buat dengan AI" [ref=f4e46] [cursor=pointer]:
+              - generic [ref=f4e47]:
+                - generic [aria-hidden] [ref=f4e49]: auto_awesome
+                - generic [ref=f4e50]: Buat dengan AI
+        - tabpanel [ref=f4e281]:
+          - generic [ref=f4e282]:
+            - generic [ref=f4e283]: Kelola kartu
+            - generic [ref=f4e284]: Tambahkan, cari, dan rapikan kartu di setiap dek.
+          - generic [ref=f4e285]:
+            - generic [ref=f4e286]: Tambahkan kartu
+            - generic [ref=f4e289] [cursor=pointer]:
+              - generic [ref=f4e290]:
+                - generic: Dek tujuan
+                - generic [ref=f4e291]:
+                  - generic [ref=f4e292]: Biologi Kelas 11
+                  - combobox "Dek tujuan" [ref=f4e293]: Biologi Kelas 11
+              - generic [aria-hidden] [ref=f4e296]: arrow_drop_down
+            - generic [ref=f4e300]:
+              - generic: Sisi depan
+              - textbox "Sisi depan" [ref=f4e301]:
+                - /placeholder: Pertanyaan atau petunjuk
+            - generic [ref=f4e305]:
+              - generic: Sisi belakang
+              - textbox "Sisi belakang" [ref=f4e306]:
+                - /placeholder: Jawaban atau penjelasan
+            - button "Tambahkan kartu" [ref=f4e307] [cursor=pointer]:
+              - generic [ref=f4e308]:
+                - img [aria-hidden] [ref=f4e309]:
+                  - generic [aria-hidden] [ref=f4e310]: add
+                - generic [ref=f4e311]: Tambahkan kartu
+          - generic [ref=f4e312]:
+            - generic [ref=f4e315] [cursor=pointer]:
+              - generic [ref=f4e316]:
+                - generic: Pilih dek
+                - generic [ref=f4e317]:
+                  - generic [ref=f4e318]: Biologi Kelas 11
+                  - combobox "Pilih dek" [ref=f4e319]: Biologi Kelas 11
+              - generic [aria-hidden] [ref=f4e322]: arrow_drop_down
+            - generic [ref=f4e325]:
+              - generic [ref=f4e326]:
+                - generic: Cari kartu
+                - textbox "Cari kartu" [ref=f4e327]:
+                  - /placeholder: Cari di sisi depan atau belakang
+                  - text: mitokondria
+              - button "Bersihkan" [ref=f4e390] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f4e391]: cancel
+            - switch "Jatuh tempo saja" [ref=f4e328] [cursor=pointer]
+          - generic [ref=f4e333]:
+            - generic [ref=f4e419]: 1 hasil · halaman 1/1
+            - generic [ref=f4e421]:
+              - paragraph [ref=f4e424]: Apa fungsi mitokondria?
+              - generic [ref=f4e425]:
+                - button [ref=f4e426] [cursor=pointer]:
+                  - img [aria-hidden] [ref=f4e428]:
+                    - generic [aria-hidden] [ref=f4e429]: visibility
+                - button [ref=f4e430] [cursor=pointer]:
+                  - img [aria-hidden] [ref=f4e432]:
+                    - generic [aria-hidden] [ref=f4e433]: delete
+            - generic [ref=f4e434]:
+              - button "Sebelumnya" [disabled] [ref=f4e435]:
+                - generic [ref=f4e436]:
+                  - img [aria-hidden] [ref=f4e437]:
+                    - generic [aria-hidden] [ref=f4e438]: chevron_left
+                  - generic [ref=f4e439]: Sebelumnya
+              - generic [ref=f4e440]: 1 / 1
+              - button "Berikutnya" [disabled] [ref=f4e441]:
+                - generic [ref=f4e442]:
+                  - img [aria-hidden] [ref=f4e443]:
+                    - generic [aria-hidden] [ref=f4e444]: chevron_right
+                  - generic [ref=f4e445]: Berikutnya
+  - alert [ref=f4e446]:
+    - generic [ref=f4e448]:
+      - img [aria-hidden] [ref=f4e449]:
+        - generic [aria-hidden] [ref=f4e450]: check_circle
+      - generic [ref=f4e451]: Kartu berhasil ditambahkan.

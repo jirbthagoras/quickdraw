@@ -27,3 +27,4 @@ wheels/
 venv/
 env/
 .venv
+.codegraph/

@@ -1,0 +1,129 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [aria-hidden] [ref=e7]: style
+      - generic [ref=e8]: Quickdraw
+      - generic [ref=e9]: Belajar • Ulangi • Kuasai
+    - button "Mode gelap" [ref=e10] [cursor=pointer]:
+      - img [aria-hidden] [ref=e12]:
+        - generic [aria-hidden] [ref=e13]: brightness_4
+  - main [ref=e15]:
+    - generic [ref=e18]:
+      - generic [ref=e19]: Kartu belajar yang tersimpan di perangkat ini.
+      - tablist [ref=e20]:
+        - generic [ref=e21]:
+          - tab "Dek" [selected] [ref=e22] [cursor=pointer]:
+            - generic [ref=e23]:
+              - generic [aria-hidden] [ref=e25]: style
+              - generic [ref=e26]: Dek
+          - tab "Kartu" [ref=e28] [cursor=pointer]:
+            - generic [ref=e29]:
+              - generic [aria-hidden] [ref=e31]: view_list
+              - generic [ref=e32]: Kartu
+          - tab "Belajar" [ref=e34] [cursor=pointer]:
+            - generic [ref=e35]:
+              - generic [aria-hidden] [ref=e37]: school
+              - generic [ref=e38]: Belajar
+          - tab "Impor" [ref=e40] [cursor=pointer]:
+            - generic [ref=e41]:
+              - generic [aria-hidden] [ref=e43]: upload_file
+              - generic [ref=e44]: Impor
+          - tab "Buat dengan AI" [ref=e46] [cursor=pointer]:
+            - generic [ref=e47]:
+              - generic [aria-hidden] [ref=e49]: auto_awesome
+              - generic [ref=e50]: Buat dengan AI
+      - tabpanel [ref=e54]:
+        - generic [ref=e55]:
+          - generic [ref=e56]: Dek belajar
+          - generic [ref=e57]: Ringkasan kemajuan dan statistik semua dek.
+        - generic [ref=e59]:
+          - generic [ref=e63]:
+            - generic: Nama dek
+            - textbox "Nama dek" [ref=e64]:
+              - /placeholder: "Contoh: Biologi kelas 11"
+          - button "Buat dek" [ref=e65] [cursor=pointer]:
+            - generic [ref=e66]:
+              - img [aria-hidden] [ref=e67]:
+                - generic [aria-hidden] [ref=e68]: add
+              - generic [ref=e69]: Buat dek
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - generic [ref=e72]:
+              - generic [ref=e73]: "2"
+              - generic [ref=e74]: Dek
+            - generic [ref=e75]:
+              - generic [ref=e76]: "5"
+              - generic [ref=e77]: Kartu
+            - generic [ref=e78]:
+              - generic [ref=e79]: "5"
+              - generic [ref=e80]: Jatuh tempo
+            - generic [ref=e81]:
+              - generic [ref=e82]: "0"
+              - generic [ref=e83]: Dikuasai
+          - generic [ref=e84]:
+            - generic [ref=e85]:
+              - generic [ref=e86]:
+                - generic [ref=e87]:
+                  - generic [ref=e88]: Biologi Kelas 11
+                  - generic [ref=e89]: 3 kartu dalam dek ini
+                - generic [ref=e90]:
+                  - button "Lihat kartu" [ref=e91] [cursor=pointer]:
+                    - img [aria-hidden] [ref=e93]:
+                      - generic [aria-hidden] [ref=e94]: visibility
+                  - button "Hapus dek" [ref=e95] [cursor=pointer]:
+                    - img [aria-hidden] [ref=e97]:
+                      - generic [aria-hidden] [ref=e98]: delete
+              - generic [ref=e99]:
+                - generic [ref=e100]:
+                  - generic [ref=e101]: "3"
+                  - generic [ref=e102]: Baru
+                - generic [ref=e103]:
+                  - generic [ref=e104]: "3"
+                  - generic [ref=e105]: Jatuh tempo
+                - generic [ref=e106]:
+                  - generic [ref=e107]: "0"
+                  - generic [ref=e108]: Dikuasai
+                - generic [ref=e109]:
+                  - generic [ref=e110]: "0"
+                  - generic [ref=e111]: Total lupa
+              - generic [ref=e112]:
+                - generic [ref=e113]: Penguasaan · 0%
+                - progressbar [ref=e114]
+              - button "Mulai belajar" [ref=e116] [cursor=pointer]:
+                - generic [ref=e117]:
+                  - img [aria-hidden] [ref=e118]:
+                    - generic [aria-hidden] [ref=e119]: school
+                  - generic [ref=e120]: Mulai belajar
+            - generic [ref=e121]:
+              - generic [ref=e122]:
+                - generic [ref=e123]:
+                  - generic [ref=e124]: Sejarah Indonesia
+                  - generic [ref=e125]: 2 kartu dalam dek ini
+                - generic [ref=e126]:
+                  - button "Lihat kartu" [ref=e127] [cursor=pointer]:
+                    - img [aria-hidden] [ref=e129]:
+                      - generic [aria-hidden] [ref=e130]: visibility
+                  - button "Hapus dek" [ref=e131] [cursor=pointer]:
+                    - img [aria-hidden] [ref=e133]:
+                      - generic [aria-hidden] [ref=e134]: delete
+              - generic [ref=e135]:
+                - generic [ref=e136]:
+                  - generic [ref=e137]: "2"
+                  - generic [ref=e138]: Baru
+                - generic [ref=e139]:
+                  - generic [ref=e140]: "2"
+                  - generic [ref=e141]: Jatuh tempo
+                - generic [ref=e142]:
+                  - generic [ref=e143]: "0"
+                  - generic [ref=e144]: Dikuasai
+                - generic [ref=e145]:
+                  - generic [ref=e146]: "0"
+                  - generic [ref=e147]: Total lupa
+              - generic [ref=e148]:
+                - generic [ref=e149]: Penguasaan · 0%
+                - progressbar [ref=e150]
+              - button "Mulai belajar" [ref=e152] [cursor=pointer]:
+                - generic [ref=e153]:
+                  - img [aria-hidden] [ref=e154]:
+                    - generic [aria-hidden] [ref=e155]: school
+                  - generic [ref=e156]: Mulai belajar

@@ -1,0 +1,65 @@
+- generic [ref=f4e3]:
+  - banner [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - generic [aria-hidden] [ref=f4e7]: style
+      - generic [ref=f4e8]: Quickdraw
+      - generic [ref=f4e9]: Belajar • Ulangi • Kuasai
+    - button [ref=f4e10] [cursor=pointer]:
+      - img [aria-hidden] [ref=f4e12]:
+        - generic [aria-hidden] [ref=f4e13]: brightness_4
+  - main [ref=f4e15]:
+    - generic [ref=f4e18]:
+      - generic [ref=f4e19]: Kartu belajar yang tersimpan di perangkat ini.
+      - tablist [ref=f4e20]:
+        - generic [ref=f4e21]:
+          - tab "Dek" [ref=f4e22] [cursor=pointer]:
+            - generic [ref=f4e23]:
+              - generic [aria-hidden] [ref=f4e25]: style
+              - generic [ref=f4e26]: Dek
+          - tab "Kartu" [ref=f4e28] [cursor=pointer]:
+            - generic [ref=f4e29]:
+              - generic [aria-hidden] [ref=f4e31]: view_list
+              - generic [ref=f4e32]: Kartu
+          - tab "Belajar" [selected] [ref=f4e34] [cursor=pointer]:
+            - generic [ref=f4e35]:
+              - generic [aria-hidden] [ref=f4e37]: school
+              - generic [ref=f4e38]: Belajar
+          - tab "Impor" [ref=f4e40] [cursor=pointer]:
+            - generic [ref=f4e41]:
+              - generic [aria-hidden] [ref=f4e43]: upload_file
+              - generic [ref=f4e44]: Impor
+          - tab "Buat dengan AI" [ref=f4e46] [cursor=pointer]:
+            - generic [ref=f4e47]:
+              - generic [aria-hidden] [ref=f4e49]: auto_awesome
+              - generic [ref=f4e50]: Buat dengan AI
+      - tabpanel [ref=f4e159]:
+        - generic [ref=f4e160]:
+          - generic [ref=f4e161]: Sesi belajar
+          - generic [ref=f4e162]: Fokus pada satu kartu. Tekan Spasi untuk membuka jawaban.
+        - generic [ref=f4e165] [cursor=pointer]:
+          - generic [ref=f4e166]:
+            - generic: Pilih dek
+            - generic [ref=f4e167]:
+              - generic [ref=f4e168]: Biologi Kelas 11
+              - combobox "Pilih dek" [ref=f4e169]: Biologi Kelas 11
+          - generic [aria-hidden] [ref=f4e172]: arrow_drop_down
+        - generic [ref=f4e173]:
+          - generic [ref=f4e196]:
+            - generic [ref=f4e197]: Kartu 1 dari 3
+            - button "Akhiri sesi" [ref=f4e198] [cursor=pointer]:
+              - generic [ref=f4e199]:
+                - img [aria-hidden] [ref=f4e200]:
+                  - generic [aria-hidden] [ref=f4e201]: stop
+                - generic [ref=f4e202]: Akhiri sesi
+          - progressbar [ref=f4e203]
+          - generic [ref=f4e205]:
+            - paragraph [ref=f4e207]: Apa itu sel?
+            - separator [ref=f4e208]
+            - paragraph [ref=f4e211]: Unit terkecil kehidupan.
+          - generic [ref=f4e212]: Bagaimana ingatan Anda?
+          - generic [ref=f4e213]:
+            - button "1 · Ulangi" [ref=f4e214] [cursor=pointer]
+            - button "2 · Sulit" [ref=f4e217] [cursor=pointer]
+            - button "3 · Baik" [ref=f4e220] [cursor=pointer]
+            - button "4 · Mudah" [ref=f4e223] [cursor=pointer]
+          - generic [ref=f4e226]: "Tip: tekan 1–4 untuk menilai, Esc untuk mengakhiri."

@@ -1,0 +1,63 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [aria-hidden] [ref=e7]: style
+      - generic [ref=e8]: Quickdraw
+      - generic [ref=e9]: Belajar • Ulangi • Kuasai
+    - button "Mode gelap" [ref=e10] [cursor=pointer]:
+      - img [aria-hidden] [ref=e12]:
+        - generic [aria-hidden] [ref=e13]: brightness_4
+  - main [ref=e15]:
+    - generic [ref=e18]:
+      - generic [ref=e19]: Kartu belajar yang tersimpan di perangkat ini.
+      - tablist [ref=e20]:
+        - generic [ref=e21]:
+          - tab "Dek" [ref=e22] [cursor=pointer]:
+            - generic [ref=e23]:
+              - generic [aria-hidden] [ref=e25]: style
+              - generic [ref=e26]: Dek
+          - tab "Kartu" [ref=e28] [cursor=pointer]:
+            - generic [ref=e29]:
+              - generic [aria-hidden] [ref=e31]: view_list
+              - generic [ref=e32]: Kartu
+          - tab "Belajar" [selected] [ref=e34] [cursor=pointer]:
+            - generic [ref=e35]:
+              - generic [aria-hidden] [ref=e37]: school
+              - generic [ref=e38]: Belajar
+          - tab "Impor" [ref=e40] [cursor=pointer]:
+            - generic [ref=e41]:
+              - generic [aria-hidden] [ref=e43]: upload_file
+              - generic [ref=e44]: Impor
+          - tab "Buat dengan AI" [ref=e46] [cursor=pointer]:
+            - generic [ref=e47]:
+              - generic [aria-hidden] [ref=e49]: auto_awesome
+              - generic [ref=e50]: Buat dengan AI
+      - tabpanel [ref=e159]:
+        - generic [ref=e160]:
+          - generic [ref=e161]: Sesi belajar
+          - generic [ref=e162]: Fokus pada satu kartu. Tekan Spasi untuk membuka jawaban.
+        - generic [ref=e165] [cursor=pointer]:
+          - generic [ref=e166]:
+            - generic: Pilih dek
+            - generic [ref=e167]:
+              - generic [ref=e168]: Biologi Kelas 11
+              - combobox "Pilih dek" [ref=e169]: Biologi Kelas 11
+          - generic [aria-hidden] [ref=e172]: arrow_drop_down
+        - generic [ref=e173]:
+          - generic [ref=e174]:
+            - generic [ref=e175]: Kartu 1 dari 3
+            - button "Akhiri sesi" [ref=e176] [cursor=pointer]:
+              - generic [ref=e177]:
+                - img [aria-hidden] [ref=e178]:
+                  - generic [aria-hidden] [ref=e179]: stop
+                - generic [ref=e180]: Akhiri sesi
+          - progressbar [ref=e181]
+          - paragraph [ref=e185]: Apa itu sel?
+          - generic [ref=e186]:
+            - button "Lihat jawaban" [ref=e187] [cursor=pointer]:
+              - generic [ref=e188]:
+                - img [aria-hidden] [ref=e189]:
+                  - generic [aria-hidden] [ref=e190]: visibility
+                - generic [ref=e191]: Lihat jawaban
+            - button "Akhiri" [ref=e192] [cursor=pointer]
+          - generic [ref=e195]: "Tip: tekan Spasi untuk membuka jawaban."

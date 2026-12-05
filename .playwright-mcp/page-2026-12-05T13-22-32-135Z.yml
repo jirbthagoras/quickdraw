@@ -1,0 +1,129 @@
+- generic [ref=f8e3]:
+  - banner [ref=f8e4]:
+    - generic [ref=f8e5]:
+      - generic [aria-hidden] [ref=f8e7]: style
+      - generic [ref=f8e8]: Quickdraw
+      - generic [ref=f8e9]: Belajar • Ulangi • Kuasai
+    - button "Mode gelap" [ref=f8e10] [cursor=pointer]:
+      - img [aria-hidden] [ref=f8e12]:
+        - generic [aria-hidden] [ref=f8e13]: brightness_4
+  - main [ref=f8e15]:
+    - generic [ref=f8e18]:
+      - generic [ref=f8e19]: Kartu belajar yang tersimpan di perangkat ini.
+      - tablist [ref=f8e20]:
+        - generic [ref=f8e21]:
+          - tab "Dek" [selected] [ref=f8e22] [cursor=pointer]:
+            - generic [ref=f8e23]:
+              - generic [aria-hidden] [ref=f8e25]: style
+              - generic [ref=f8e26]: Dek
+          - tab "Kartu" [ref=f8e28] [cursor=pointer]:
+            - generic [ref=f8e29]:
+              - generic [aria-hidden] [ref=f8e31]: view_list
+              - generic [ref=f8e32]: Kartu
+          - tab "Belajar" [ref=f8e34] [cursor=pointer]:
+            - generic [ref=f8e35]:
+              - generic [aria-hidden] [ref=f8e37]: school
+              - generic [ref=f8e38]: Belajar
+          - tab "Impor" [ref=f8e40] [cursor=pointer]:
+            - generic [ref=f8e41]:
+              - generic [aria-hidden] [ref=f8e43]: upload_file
+              - generic [ref=f8e44]: Impor
+          - tab "Buat dengan AI" [ref=f8e46] [cursor=pointer]:
+            - generic [ref=f8e47]:
+              - generic [aria-hidden] [ref=f8e49]: auto_awesome
+              - generic [ref=f8e50]: Buat dengan AI
+      - tabpanel [ref=f8e54]:
+        - generic [ref=f8e55]:
+          - generic [ref=f8e56]: Dek belajar
+          - generic [ref=f8e57]: Ringkasan kemajuan dan statistik semua dek.
+        - generic [ref=f8e59]:
+          - generic [ref=f8e63]:
+            - generic: Nama dek
+            - textbox "Nama dek" [ref=f8e64]:
+              - /placeholder: "Contoh: Biologi kelas 11"
+          - button "Buat dek" [ref=f8e65] [cursor=pointer]:
+            - generic [ref=f8e66]:
+              - img [aria-hidden] [ref=f8e67]:
+                - generic [aria-hidden] [ref=f8e68]: add
+              - generic [ref=f8e69]: Buat dek
+        - generic [ref=f8e70]:
+          - generic [ref=f8e71]:
+            - generic [ref=f8e72]:
+              - generic [ref=f8e73]: "2"
+              - generic [ref=f8e74]: Dek
+            - generic [ref=f8e75]:
+              - generic [ref=f8e76]: "5"
+              - generic [ref=f8e77]: Kartu
+            - generic [ref=f8e78]:
+              - generic [ref=f8e79]: "5"
+              - generic [ref=f8e80]: Jatuh tempo
+            - generic [ref=f8e81]:
+              - generic [ref=f8e82]: "0"
+              - generic [ref=f8e83]: Dikuasai
+          - generic [ref=f8e84]:
+            - generic [ref=f8e85]:
+              - generic [ref=f8e86]:
+                - generic [ref=f8e87]:
+                  - generic [ref=f8e88]: Biologi Kelas 11
+                  - generic [ref=f8e89]: 3 kartu dalam dek ini
+                - generic [ref=f8e90]:
+                  - button "Lihat kartu" [ref=f8e91] [cursor=pointer]:
+                    - img [aria-hidden] [ref=f8e93]:
+                      - generic [aria-hidden] [ref=f8e94]: visibility
+                  - button "Hapus dek" [ref=f8e95] [cursor=pointer]:
+                    - img [aria-hidden] [ref=f8e97]:
+                      - generic [aria-hidden] [ref=f8e98]: delete
+              - generic [ref=f8e99]:
+                - generic [ref=f8e100]:
+                  - generic [ref=f8e101]: "3"
+                  - generic [ref=f8e102]: Baru
+                - generic [ref=f8e103]:
+                  - generic [ref=f8e104]: "3"
+                  - generic [ref=f8e105]: Jatuh tempo
+                - generic [ref=f8e106]:
+                  - generic [ref=f8e107]: "0"
+                  - generic [ref=f8e108]: Dikuasai
+                - generic [ref=f8e109]:
+                  - generic [ref=f8e110]: "0"
+                  - generic [ref=f8e111]: Total lupa
+              - generic [ref=f8e112]:
+                - generic [ref=f8e113]: Penguasaan · 0%
+                - progressbar [ref=f8e114]
+              - button "Mulai belajar" [ref=f8e116] [cursor=pointer]:
+                - generic [ref=f8e117]:
+                  - img [aria-hidden] [ref=f8e118]:
+                    - generic [aria-hidden] [ref=f8e119]: school
+                  - generic [ref=f8e120]: Mulai belajar
+            - generic [ref=f8e121]:
+              - generic [ref=f8e122]:
+                - generic [ref=f8e123]:
+                  - generic [ref=f8e124]: Sejarah Indonesia
+                  - generic [ref=f8e125]: 2 kartu dalam dek ini
+                - generic [ref=f8e126]:
+                  - button "Lihat kartu" [ref=f8e127] [cursor=pointer]:
+                    - img [aria-hidden] [ref=f8e129]:
+                      - generic [aria-hidden] [ref=f8e130]: visibility
+                  - button "Hapus dek" [ref=f8e131] [cursor=pointer]:
+                    - img [aria-hidden] [ref=f8e133]:
+                      - generic [aria-hidden] [ref=f8e134]: delete
+              - generic [ref=f8e135]:
+                - generic [ref=f8e136]:
+                  - generic [ref=f8e137]: "2"
+                  - generic [ref=f8e138]: Baru
+                - generic [ref=f8e139]:
+                  - generic [ref=f8e140]: "2"
+                  - generic [ref=f8e141]: Jatuh tempo
+                - generic [ref=f8e142]:
+                  - generic [ref=f8e143]: "0"
+                  - generic [ref=f8e144]: Dikuasai
+                - generic [ref=f8e145]:
+                  - generic [ref=f8e146]: "0"
+                  - generic [ref=f8e147]: Total lupa
+              - generic [ref=f8e148]:
+                - generic [ref=f8e149]: Penguasaan · 0%
+                - progressbar [ref=f8e150]
+              - button "Mulai belajar" [ref=f8e152] [cursor=pointer]:
+                - generic [ref=f8e153]:
+                  - img [aria-hidden] [ref=f8e154]:
+                    - generic [aria-hidden] [ref=f8e155]: school
+                  - generic [ref=f8e156]: Mulai belajar

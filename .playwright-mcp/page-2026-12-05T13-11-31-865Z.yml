@@ -1,0 +1,54 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [aria-hidden] [ref=f2e7]: style
+      - generic [ref=f2e8]: Quickdraw
+      - generic [ref=f2e9]: Belajar • Ulangi • Kuasai
+    - button [ref=f2e10] [cursor=pointer]:
+      - img [aria-hidden] [ref=f2e12]:
+        - generic [aria-hidden] [ref=f2e13]: brightness_4
+  - main [ref=f2e15]:
+    - generic [ref=f2e18]:
+      - generic [ref=f2e19]: Kartu belajar yang tersimpan di perangkat ini.
+      - tablist [ref=f2e20]:
+        - generic [ref=f2e21]:
+          - tab "Dek" [ref=f2e22] [cursor=pointer]:
+            - generic [ref=f2e23]:
+              - generic [aria-hidden] [ref=f2e25]: style
+              - generic [ref=f2e26]: Dek
+          - tab "Kartu" [ref=f2e28] [cursor=pointer]:
+            - generic [ref=f2e29]:
+              - generic [aria-hidden] [ref=f2e31]: view_list
+              - generic [ref=f2e32]: Kartu
+          - tab "Belajar" [selected] [ref=f2e34] [cursor=pointer]:
+            - generic [ref=f2e35]:
+              - generic [aria-hidden] [ref=f2e37]: school
+              - generic [ref=f2e38]: Belajar
+          - tab "Impor" [ref=f2e40] [cursor=pointer]:
+            - generic [ref=f2e41]:
+              - generic [aria-hidden] [ref=f2e43]: upload_file
+              - generic [ref=f2e44]: Impor
+          - tab "Buat dengan AI" [ref=f2e46] [cursor=pointer]:
+            - generic [ref=f2e47]:
+              - generic [aria-hidden] [ref=f2e49]: auto_awesome
+              - generic [ref=f2e50]: Buat dengan AI
+      - tabpanel [ref=f2e159]:
+        - generic [ref=f2e160]:
+          - generic [ref=f2e161]: Sesi belajar
+          - generic [ref=f2e162]: Fokus pada satu kartu. Tekan Spasi untuk membuka jawaban.
+        - generic [ref=f2e165] [cursor=pointer]:
+          - generic [ref=f2e166]:
+            - generic: Pilih dek
+            - generic [ref=f2e167]:
+              - generic [ref=f2e168]: Biologi Kelas 11
+              - combobox "Pilih dek" [ref=f2e169]: Biologi Kelas 11
+          - generic [aria-hidden] [ref=f2e172]: arrow_drop_down
+        - generic [ref=f2e175]:
+          - generic [aria-hidden] [ref=f2e177]: school
+          - generic [ref=f2e178]: Siap untuk belajar?
+          - generic [ref=f2e179]: Sesi hanya menampilkan kartu yang sudah jatuh tempo.
+          - button "Mulai sesi belajar" [ref=f2e180] [cursor=pointer]:
+            - generic [ref=f2e181]:
+              - img [aria-hidden] [ref=f2e182]:
+                - generic [aria-hidden] [ref=f2e183]: play_arrow
+              - generic [ref=f2e184]: Mulai sesi belajar

@@ -1,0 +1,87 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e3]:
+    - banner [ref=f4e4]:
+      - generic [ref=f4e5]:
+        - generic [aria-hidden] [ref=f4e7]: style
+        - generic [ref=f4e8]: Quickdraw
+        - generic [ref=f4e9]: Belajar • Ulangi • Kuasai
+      - button [ref=f4e10] [cursor=pointer]:
+        - img [aria-hidden] [ref=f4e12]:
+          - generic [aria-hidden] [ref=f4e13]: brightness_4
+    - main [ref=f4e15]:
+      - generic [ref=f4e18]:
+        - generic [ref=f4e19]: Kartu belajar yang tersimpan di perangkat ini.
+        - tablist [ref=f4e20]:
+          - generic [ref=f4e21]:
+            - tab "Dek" [ref=f4e22] [cursor=pointer]:
+              - generic [ref=f4e23]:
+                - generic [aria-hidden] [ref=f4e25]: style
+                - generic [ref=f4e26]: Dek
+            - tab "Kartu" [ref=f4e28] [cursor=pointer]:
+              - generic [ref=f4e29]:
+                - generic [aria-hidden] [ref=f4e31]: view_list
+                - generic [ref=f4e32]: Kartu
+            - tab "Belajar" [ref=f4e34] [cursor=pointer]:
+              - generic [ref=f4e35]:
+                - generic [aria-hidden] [ref=f4e37]: school
+                - generic [ref=f4e38]: Belajar
+            - tab "Impor" [selected] [ref=f4e40] [cursor=pointer]:
+              - generic [ref=f4e41]:
+                - generic [aria-hidden] [ref=f4e43]: upload_file
+                - generic [ref=f4e44]: Impor
+            - tab "Buat dengan AI" [ref=f4e46] [cursor=pointer]:
+              - generic [ref=f4e47]:
+                - generic [aria-hidden] [ref=f4e49]: auto_awesome
+                - generic [ref=f4e50]: Buat dengan AI
+        - tabpanel [ref=f4e539]:
+          - generic [ref=f4e540]:
+            - generic [ref=f4e541]: Impor dek Markdown
+            - generic [ref=f4e542]: Pilih berkas .md untuk melihat kartu baru dan duplikat sebelum impor.
+          - generic [ref=f4e546]:
+            - generic: Nama dek tujuan
+            - textbox "Nama dek tujuan" [ref=f4e547]:
+              - /placeholder: Nama dek
+              - text: sample_deck
+          - generic [ref=f4e548]:
+            - generic [ref=f4e551]:
+              - button "Hapus berkas terunggah" [ref=f4e567] [cursor=pointer]:
+                - img [aria-hidden] [ref=f4e569]:
+                  - generic [aria-hidden] [ref=f4e570]: done_all
+              - generic [ref=f4e552]:
+                - generic [ref=f4e553]: Pilih berkas Markdown
+                - generic [ref=f4e554]: 242.0B / 100.00%
+              - button "Pilih berkas" [ref=f4e571] [cursor=pointer]:
+                - generic [ref=f4e572]:
+                  - img [aria-hidden] [ref=f4e573]:
+                    - generic [aria-hidden] [ref=f4e574]: add_box
+                  - button "Pilih berkas" [ref=f4e575]
+            - generic [ref=f4e577]:
+              - generic [ref=f4e578]:
+                - generic [ref=f4e579]: sample_deck.md
+                - generic [ref=f4e580]: 242.0B / 100.00%
+              - button "Hapus berkas" [ref=f4e581] [cursor=pointer]:
+                - img [aria-hidden] [ref=f4e583]:
+                  - generic [aria-hidden] [ref=f4e584]: done
+          - generic [ref=f4e585]:
+            - generic [ref=f4e586]: "Berkas: sample_deck.md"
+            - generic [ref=f4e587]: "Total: 2 · Kartu baru: 2 · Duplikat dilewati: 0"
+            - generic [ref=f4e588]:
+              - generic [ref=f4e589]: "Sisi depan #1"
+              - paragraph [ref=f4e591]: Berapa kompleksitas waktu pencarian biner?
+              - separator [ref=f4e592]
+              - generic [ref=f4e593]: Sisi belakang
+              - paragraph [ref=f4e595]:
+                - code [ref=f4e596]: O(log n)
+                - text: pada larik yang sudah diurutkan.
+            - generic [ref=f4e597]:
+              - generic [ref=f4e598]: "Sisi depan #2"
+              - paragraph [ref=f4e600]: Tuliskan fungsi Python untuk membalik urutan elemen dalam daftar.
+              - separator [ref=f4e601]
+              - generic [ref=f4e602]: Sisi belakang
+              - code [ref=f4e606]: "def reverse_in_place(items: list) -> None: items.reverse()"
+            - button "Impor 2 kartu baru" [ref=f4e607] [cursor=pointer]:
+              - generic [ref=f4e608]:
+                - img [aria-hidden] [ref=f4e609]:
+                  - generic [aria-hidden] [ref=f4e610]: file_download
+                - generic [ref=f4e611]: Impor 2 kartu baru
+  - progressbar [ref=f4e612]

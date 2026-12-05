@@ -1,0 +1,76 @@
+- generic [ref=f4e1]:
+  - generic [ref=f4e3]:
+    - banner [ref=f4e4]:
+      - generic [ref=f4e5]:
+        - generic [aria-hidden] [ref=f4e7]: style
+        - generic [ref=f4e8]: Quickdraw
+        - generic [ref=f4e9]: Belajar • Ulangi • Kuasai
+      - button [ref=f4e10] [cursor=pointer]:
+        - img [aria-hidden] [ref=f4e12]:
+          - generic [aria-hidden] [ref=f4e13]: brightness_4
+    - main [ref=f4e15]:
+      - generic [ref=f4e18]:
+        - generic [ref=f4e19]: Kartu belajar yang tersimpan di perangkat ini.
+        - tablist [ref=f4e20]:
+          - generic [ref=f4e21]:
+            - tab "Dek" [ref=f4e22] [cursor=pointer]:
+              - generic [ref=f4e23]:
+                - generic [aria-hidden] [ref=f4e25]: style
+                - generic [ref=f4e26]: Dek
+            - tab "Kartu" [ref=f4e28] [cursor=pointer]:
+              - generic [ref=f4e29]:
+                - generic [aria-hidden] [ref=f4e31]: view_list
+                - generic [ref=f4e32]: Kartu
+            - tab "Belajar" [selected] [ref=f4e34] [cursor=pointer]:
+              - generic [ref=f4e35]:
+                - generic [aria-hidden] [ref=f4e37]: school
+                - generic [ref=f4e38]: Belajar
+            - tab "Impor" [ref=f4e40] [cursor=pointer]:
+              - generic [ref=f4e41]:
+                - generic [aria-hidden] [ref=f4e43]: upload_file
+                - generic [ref=f4e44]: Impor
+            - tab "Buat dengan AI" [ref=f4e46] [cursor=pointer]:
+              - generic [ref=f4e47]:
+                - generic [aria-hidden] [ref=f4e49]: auto_awesome
+                - generic [ref=f4e50]: Buat dengan AI
+        - tabpanel [ref=f4e159]:
+          - generic [ref=f4e160]:
+            - generic [ref=f4e161]: Sesi belajar
+            - generic [ref=f4e162]: Fokus pada satu kartu. Tekan Spasi untuk membuka jawaban.
+          - generic [ref=f4e165] [cursor=pointer]:
+            - generic [ref=f4e166]:
+              - generic: Pilih dek
+              - generic [ref=f4e167]:
+                - generic [ref=f4e168]: Biologi Kelas 11
+                - combobox "Pilih dek" [ref=f4e169]: Biologi Kelas 11
+            - generic [aria-hidden] [ref=f4e172]: arrow_drop_down
+          - generic [ref=f4e251]:
+            - generic [aria-hidden] [ref=f4e253]: check_circle
+            - generic [ref=f4e254]: Sesi belajar selesai
+            - generic [ref=f4e255]: Kemajuan sudah disimpan.
+            - generic [ref=f4e256]:
+              - generic [ref=f4e257]:
+                - generic [ref=f4e258]: "0"
+                - generic [ref=f4e259]: Ulangi
+              - generic [ref=f4e260]:
+                - generic [ref=f4e261]: "0"
+                - generic [ref=f4e262]: Sulit
+              - generic [ref=f4e263]:
+                - generic [ref=f4e264]: "2"
+                - generic [ref=f4e265]: Baik
+              - generic [ref=f4e266]:
+                - generic [ref=f4e267]: "1"
+                - generic [ref=f4e268]: Mudah
+            - generic [ref=f4e269]:
+              - button "Mulai sesi baru" [ref=f4e270] [cursor=pointer]:
+                - generic [ref=f4e271]:
+                  - img [aria-hidden] [ref=f4e272]:
+                    - generic [aria-hidden] [ref=f4e273]: replay
+                  - generic [ref=f4e274]: Mulai sesi baru
+              - button "Kembali ke daftar dek" [ref=f4e275] [cursor=pointer]:
+                - generic [ref=f4e276]:
+                  - img [aria-hidden] [ref=f4e277]:
+                    - generic [aria-hidden] [ref=f4e278]: style
+                  - generic [ref=f4e279]: Kembali ke daftar dek
+  - generic:
+    - tooltip "Mode gelap"
