@@ -55,18 +55,28 @@ baru dan jumlah duplikat yang dilewati ditampilkan sebelum konfirmasi.
 
 ## Navigasi dan masukan
 
+Tampilan CLI memakai bilah status di bagian atas (jumlah dek, kartu, dan kartu
+jatuh tempo) serta petunjuk singkat di bagian bawah. Pada terminal yang
+mendukung, layar dibersihkan saat berpindah layar agar tampilan tetap fokus.
+
+Tekan `?` pada menu utama, menu pengelolaan, atau daftar kartu untuk membuka
+bantuan navigasi. Gunakan `0` atau `q` untuk kembali ke menu sebelumnya dan
+`Enter` untuk memakai nilai default bila tersedia.
+
 Daftar kartu ditampilkan 20 kartu per halaman. Ketik nomor pada kolom `No.` untuk
 membuka detail atau memilih kartu untuk diperiksa/dihapus; nomor berlaku pada
-halaman yang sedang terlihat. Gunakan `S` untuk mencari (kata kunci kosong
-menghapus pencarian), `D` untuk menyalakan atau mematikan filter kartu jatuh
-tempo, dan `Q` atau `0` untuk kembali. Jumlah hasil dan filter aktif ditampilkan
-di atas daftar.
+halaman yang sedang terlihat. Gunakan `n`/`p` untuk berpindah halaman, `s` untuk
+mencari (kata kunci kosong menghapus pencarian), dan `d` untuk menyalakan atau
+mematikan filter kartu jatuh tempo. Jumlah hasil dan filter aktif ditampilkan
+di atas daftar. Pada layar sempit, kolom tabel yang kurang penting disembunyikan
+otomatis.
 
-Gunakan `0` pada menu dan pemilih dek untuk kembali ke menu sebelumnya. Pada
-prompt teks, ketik `:kembali` (atau `\:kembali` untuk memasukkan teks literal);
-pada konfirmasi, pilih `B`. Di sesi belajar,
-masukkan `0` sebelum melihat jawaban atau pada prompt penilaian untuk mengakhiri
-sesi. Penilaian yang sudah diberikan tetap tersimpan.
+Pada prompt teks, ketik `:kembali` atau `:b` untuk membatalkan (awali dengan `\`
+untuk memasukkan teks tersebut secara literal). Pada konfirmasi, pilih `y` untuk
+ya, `n` untuk tidak, atau `0`/`q` untuk kembali. Di sesi belajar, masukkan `0`
+sebelum melihat jawaban atau pada prompt penilaian untuk mengakhiri sesi.
+Penilaian yang sudah diberikan tetap tersimpan, dan ringkasan sesi ditampilkan
+saat sesi berakhir. Tekan `Ctrl+C` untuk keluar dengan rapi.
 
 Untuk memasukkan sisi kartu dalam beberapa baris, ketik `:selesai` pada baris
 tersendiri untuk menyelesaikan, atau `:kembali` untuk membuang isian kartu dan

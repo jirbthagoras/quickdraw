@@ -19,6 +19,10 @@ from src.ui.menus import QuickdrawMenus
 from rich.console import Console
 
 
+def setUpModule() -> None:
+    display.console = Console(force_terminal=False)
+
+
 class MemoryRepository:
     def __init__(self) -> None:
         self.decks: list[Deck] = []
@@ -495,7 +499,7 @@ class AIGenerationPreviewTests(unittest.TestCase):
         with (
             patch(
                 "src.ui.menus.Prompt.ask",
-                side_effect=["Golang", "Golang", "5", "b"],
+                side_effect=["Golang", "Golang", "5", "0"],
             ),
             patch("src.ui.menus.display.console.status"),
             patch("src.ui.menus.display.preview_cards"),
@@ -683,7 +687,7 @@ class CardBrowsingUXTests(unittest.TestCase):
 
         self.assertTrue(
             any(
-                call.kwargs.get("choices") == ["y", "n", "b"]
+                call.kwargs.get("choices") == ["y", "n", "0", "q"]
                 for call in prompt.call_args_list
             )
         )
@@ -695,7 +699,7 @@ class CardBrowsingUXTests(unittest.TestCase):
 
         with patch(
             "src.ui.menus.Prompt.ask",
-            side_effect=["4", "1", "2", "b", "0"],
+            side_effect=["4", "1", "2", "0", "0"],
         ):
             self.menus.card_menu()
 
@@ -895,6 +899,92 @@ class DisplayTableTests(unittest.TestCase):
         self.assertEqual(show_table.call_count, 3)
         self.assertEqual(show_table.call_args_list[1].args[0], cards[20:])
         self.assertEqual(show_details.call_args.args[0], cards[21])
+
+
+class ResponsiveCliTests(unittest.TestCase):
+    def test_narrow_card_table_drops_back_column_and_fits_width(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=40, force_terminal=False)
+        card = Card(
+            front="Pertanyaan yang cukup panjang untuk dipotong",
+            back="Jawaban yang juga cukup panjang",
+        )
+
+        with patch.object(display, "console", test_console):
+            display.show_card_table([card])
+
+        rendered = output.getvalue()
+        self.assertNotIn("Belakang", rendered)
+        self.assertIn("Depan", rendered)
+        for line in rendered.splitlines():
+            self.assertLessEqual(len(line), 40)
+
+    def test_begin_screen_does_not_emit_clear_codes_for_non_terminal(self) -> None:
+        output = StringIO()
+        test_console = Console(file=output, width=80, force_terminal=False)
+
+        with patch.object(display, "console", test_console):
+            display.begin_screen("Menu", "1 dek")
+
+        self.assertNotIn("\x1b", output.getvalue())
+
+    def test_study_session_shows_summary_counts(self) -> None:
+        repository = MemoryRepository()
+        deck = Deck(
+            name="Geografi",
+            cards=[
+                Card(front="Ibu kota Norwegia?", back="Oslo"),
+                Card(front="Samudra terluas?", back="Pasifik"),
+            ],
+        )
+        repository.save_deck(deck)
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=object(),
+        )
+        output = StringIO()
+        test_console = Console(file=output, width=80, force_terminal=False)
+
+        with (
+            patch.object(display, "console", test_console),
+            patch.object(menus, "_choose_deck", return_value=deck),
+            patch(
+                "src.ui.menus.display.show_study_card",
+                return_value=True,
+            ),
+            patch("src.ui.menus.Prompt.ask", side_effect=["3", "4"]),
+        ):
+            menus.study_menu()
+
+        rendered = output.getvalue()
+        self.assertIn("Sesi selesai", rendered)
+        self.assertIn("Dinilai", rendered)
+        self.assertIn("Baik", rendered)
+        self.assertIn("Mudah", rendered)
+
+    def test_keyboard_interrupt_exits_cleanly(self) -> None:
+        repository = MemoryRepository()
+        menus = QuickdrawMenus(
+            repository=repository,
+            study_service=StudyService(repository),
+            ai_service=object(),
+        )
+        output = StringIO()
+        test_console = Console(file=output, width=80, force_terminal=False)
+
+        with (
+            patch.object(display, "console", test_console),
+            patch(
+                "src.ui.menus.Prompt.ask",
+                side_effect=KeyboardInterrupt,
+            ),
+        ):
+            menus.run()
+
+        rendered = output.getvalue()
+        self.assertIn("Dibatalkan", rendered)
+        self.assertIn("Sampai jumpa!", rendered)
 
 
 if __name__ == "__main__":
