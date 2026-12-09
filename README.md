@@ -1,8 +1,8 @@
 # Quickdraw
 
 Quickdraw adalah aplikasi kartu belajar yang menyimpan data secara lokal.
-Aplikasi ini dibuat dengan Python, Typer, Rich, NiceGUI, dan TinyDB. Anda dapat
-menggunakan antarmuka terminal atau antarmuka web lokal.
+Aplikasi ini dibuat dengan Python, Typer, Rich, CustomTkinter, dan TinyDB. Anda
+dapat menggunakan antarmuka terminal atau antarmuka desktop (GUI).
 
 ## Menjalankan aplikasi
 
@@ -15,18 +15,21 @@ pip install -r requirements.txt
 python -m src.main
 ```
 
-Untuk menggunakan antarmuka web, jalankan perintah berikut dari folder proyek:
+Untuk menggunakan antarmuka desktop, jalankan perintah berikut dari folder
+proyek:
 
 ```bash
-python -m src.web_main
+python -m src.desktop_main
 ```
 
-Quickdraw akan tersedia di `http://127.0.0.1:8080` dan hanya menerima koneksi
-dari perangkat yang sama. CLI tetap tersedia melalui `python -m src.main`.
+Jendela aplikasi Quickdraw akan terbuka. Antarmuka desktop memerlukan Tkinter
+(biasanya sudah tersedia bersama Python). CLI tetap tersedia melalui
+`python -m src.main`.
 
 Aplikasi akan membuat `data/database.json` saat pertama kali dijalankan. Untuk
 membuat dek dengan AI, salin `.env.example` menjadi `.env`, lalu masukkan kunci
-API Gemini. Anda juga dapat memasukkan kunci saat diminta. Semua kartu yang
+API Gemini. Kunci dibaca otomatis dari `.env`, jadi antarmuka tidak meminta kunci
+lagi. Semua kartu yang
 dihasilkan AI ditampilkan terlebih dahulu dan baru disimpan setelah Anda
 menyetujui. Gemini diminta membuat pertanyaan dan jawaban dalam bahasa Indonesia.
 Permintaan Gemini akan dihentikan setelah 60 detik dan menampilkan pesan galat

@@ -31,7 +31,7 @@ class StudySession:
 
 
 @dataclass
-class WebState:
+class DesktopState:
     card_page: int = 0
     search: str = ""
     due_only: bool = False

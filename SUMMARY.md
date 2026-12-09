@@ -16,10 +16,10 @@ Quickdraw adalah aplikasi kartu belajar (_flashcard_) berbasis Python yang menyi
    - Library untuk membuat tampilan terminal yang indah dengan tabel, panel, dan format teks
    - Digunakan untuk menampilkan kartu, statistik, dan antarmuka CLI
 
-3. **NiceGUI** (≥2.0.0)
-   - Framework web Python untuk membangun antarmuka pengguna berbasis browser
-   - Menggunakan Vue.js dan Quasar di balik layar
-   - Menyediakan komponen reaktif, mode gelap, dan responsivitas
+3. **CustomTkinter** (≥5.2.0)
+   - Toolkit GUI desktop modern yang dibangun di atas Tkinter (pustaka standar Python)
+   - Menyediakan widget membulat, mode terang/gelap, dan dukungan high-DPI
+   - Tidak memerlukan browser maupun server lokal
 
 4. **TinyDB** (≥4.8.0)
    - Database NoSQL berbasis dokumen JSON yang ringan
@@ -46,21 +46,22 @@ src/
 │   ├── ai_service.py      # Integrasi Gemini API
 │   ├── io_service.py      # Import/export Markdown
 │   └── application_service.py  # Orchestration layer
+├── desktop_main.py        # Entry point antarmuka desktop
 ├── ui/
 │   ├── cli.py             # Entry point CLI
 │   ├── menus.py           # Menu dan navigasi CLI
 │   ├── display.py         # Rendering terminal dengan Rich
-│   └── web/               # Antarmuka web (11 modul)
-│       ├── state.py       # State per-client
-│       ├── theme.py       # Tema dan CSS
-│       ├── common.py      # Helper umum
-│       ├── context.py     # Koordinasi antar-panel
-│       ├── layout.py      # Header, tabs, layout utama
-│       ├── decks.py       # Panel manajemen dek
-│       ├── cards.py       # Panel manajemen kartu
-│       ├── study.py       # Panel sesi belajar
-│       ├── import_export.py  # Panel impor Markdown
-│       └── ai.py          # Panel generasi AI
+│   └── desktop/           # Antarmuka desktop (CustomTkinter)
+│       ├── app.py         # Jendela utama & navigasi antar-tab
+│       ├── state.py       # DesktopState & StudySession
+│       ├── theme.py       # Warna (light/dark), font, appearance mode
+│       ├── common.py      # Dialog konfirmasi, toast, render Markdown
+│       └── views/
+│           ├── decks.py          # Panel manajemen dek
+│           ├── cards.py          # Panel manajemen kartu
+│           ├── study.py          # Panel sesi belajar
+│           ├── import_export.py  # Panel impor Markdown
+│           └── ai.py             # Panel generasi AI
 └── utils/
     └── helpers.py         # Fungsi utilitas (parsing tanggal, dll)
 ```
@@ -217,7 +218,7 @@ class DeckStats:
 mastery = mastered_cards / total_cards
 ```
 
-Ditampilkan sebagai progress bar di antarmuka web dan CLI.
+Ditampilkan sebagai progress bar di antarmuka desktop dan CLI.
 
 ## Kriteria Kartu Dikuasai
 
@@ -304,7 +305,7 @@ model_name = "gemini-2.0-flash-exp"
    - Topik (contoh: "Fotosintesis")
    - Nama dek tujuan
    - Jumlah kartu (5–30)
-   - Kunci API Gemini
+   - Kunci API dibaca otomatis dari `GEMINI_API_KEY` di `.env` (tidak diisi di UI)
 
 2. **Prompt ke model:**
    ```
@@ -451,44 +452,42 @@ Quickdraw/
 python -m src.main
 ```
 
-### Web UI
+### Desktop UI (CustomTkinter)
 
-**Pustaka:** NiceGUI 4.1.0 (Vue 3 + Quasar)
+**Pustaka:** CustomTkinter di atas Tkinter 8.6 (tanpa browser/server)
 
 **Arsitektur:**
-- **Per-client state:** Setiap browser tab mendapat instance `WebState` sendiri
-- **Reactive rendering:** `@ui.refreshable` untuk update cepat tanpa rebuild penuh
-- **WebSocket:** NiceGUI menggunakan Socket.IO untuk komunikasi real-time
+- **Proses tunggal:** aplikasi desktop berjalan dalam satu proses; tidak ada server lokal
+- **State lokal:** `DesktopState` dan `StudySession` menyimpan state antarmuka
+- **Update langsung:** setiap panel (`View`) memiliki `refresh()` yang membangun ulang bagian dinamisnya
+- **Generasi AI:** dijalankan pada `threading.Thread` agar jendela tidak membeku; hasil dikirim balik ke thread utama melalui `after()`
 
 **Fitur:**
-- 5 tab: Dek, Kartu, Belajar, Impor, Buat dengan AI
-- Mode gelap (toggle di header, persist per-session)
-- Responsive grid (2 kolom di desktop, 1 kolom di mobile)
+- 5 tab: Dek, Kartu, Belajar, Impor, Buat AI
+- Mode tampilan terang/gelap/sistem (tombol "Tema" di sidebar)
+- Grid dek responsif (2 kolom pada jendela lebar, 1 kolom pada jendela sempit)
+- `CTkScrollableFrame` untuk daftar dek, kartu, dan pratinjau
 - Keyboard shortcuts di tab Belajar:
   - `Space`: Lihat jawaban
   - `1`, `2`, `3`, `4`: Beri rating
   - `Esc`: Akhiri sesi
-- Animasi reveal (CSS pop animation)
-- Progress bar dan session summary
-- Dialog konfirmasi untuk aksi destruktif
-- Upload drag-and-drop untuk impor Markdown
-- Form validasi real-time
+- Progress bar, session summary, dan dialog konfirmasi
+- Impor Markdown melalui dialog berkas (`filedialog`)
+- Pratinjau kartu AI dengan tombol simpan/buang
 
-**Pencegahan scroll Space:**
-```javascript
-// Mencegah halaman scroll saat menekan Space di tab Belajar
-document.addEventListener('keydown', function (event) {
-  if (event.code === 'Space' && 
-      event.target === document.body &&
-      document.body.classList.contains('qd-study')) {
-    event.preventDefault();
-  }
-}, { passive: false });
+**Keyboard pada Tkinter:**
+```python
+# Hanya aktif saat tab Belajar terbuka dan sesi berjalan
+app.bind("<space>", handler)     # buka jawaban
+app.bind("<Key-1>", handler)     # rating 1..4
+app.bind("<Key-4>", handler)
+app.bind("<Escape>", handler)    # akhiri sesi
+# handler mengembalikan "break" agar event tidak diproses lebih lanjut
 ```
 
-**Server:**
+**Menjalankan:**
 ```bash
-python -m src.web_main  # Buka http://127.0.0.1:8080
+python -m src.desktop_main
 ```
 
 ## Kesimpulan
@@ -500,6 +499,6 @@ Quickdraw mengimplementasikan sistem _spaced repetition_ yang terbukti efektif b
 3. **Threshold 21 hari** untuk status "Dikuasai"
 4. **Ease factor dinamis** yang menyesuaikan kesulitan kartu berdasarkan performa
 
-Kombinasi CLI dan Web UI memberikan fleksibilitas: CLI untuk workflow cepat di terminal, Web UI untuk pengalaman visual yang lebih kaya dengan statistik real-time dan mode gelap.
+Kombinasi CLI dan Desktop UI (CustomTkinter) memberikan fleksibilitas: CLI untuk workflow cepat di terminal, Desktop UI untuk pengalaman visual yang lebih kaya dengan statistik real-time dan mode gelap.
 
 Semua data tersimpan lokal dalam format JSON, memberikan kontrol penuh dan privasi kepada pengguna tanpa memerlukan koneksi internet (kecuali untuk fitur AI).
